@@ -53,6 +53,7 @@ export default function StrategicLines() {
         },
       ],
       img: '/politica-gobierno.jpg',
+      imgPosition: 'center 30%',
     },
     {
       id: '02',
@@ -99,7 +100,8 @@ export default function StrategicLines() {
           ],
         },
       ],
-      img: 'https://images.unsplash.com/photo-1497435334941-8c899ee9e8e9?w=800&h=600&fit=crop&auto=format',
+      img: '/images/segunda-revision/pex_ms_1.jpg',
+      imgPosition: 'center 40%',
     },
     {
       id: '03',
@@ -135,7 +137,8 @@ export default function StrategicLines() {
           ],
         },
       ],
-      img: 'https://images.unsplash.com/photo-1448375240586-882707db888b?w=800&h=600&fit=crop&auto=format',
+      img: '/images/segunda-revision/pex_080815_030.jpg',
+      imgPosition: 'center 35%',
     },
     {
       id: '04',
@@ -183,6 +186,7 @@ export default function StrategicLines() {
         },
       ],
       img: '/images/wess/identidad-comunidad-territorio.webp',
+      imgPosition: 'center 25%',
     },
     {
       id: '05',
@@ -216,6 +220,7 @@ export default function StrategicLines() {
         },
       ],
       img: '/agenda-2030-linea.jpg',
+      imgPosition: 'center 35%',
     },
     {
       id: '06',
@@ -256,6 +261,7 @@ export default function StrategicLines() {
         },
       ],
       img: '/images/wess/milpa-chinampera.webp',
+      imgPosition: 'center 40%',
     },
     {
       id: '07',
@@ -286,7 +292,8 @@ export default function StrategicLines() {
           ],
         },
       ],
-      img: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800&h=600&fit=crop&auto=format',
+      img: 'https://images.unsplash.com/photo-1484406566174-9da000fda645?w=1000&h=750&fit=crop&auto=format',
+      imgPosition: 'center 35%',
     },
     {
       id: '08',
@@ -326,6 +333,7 @@ export default function StrategicLines() {
         },
       ],
       img: '/images/wess/educacion-para-la-sostenibilidad.webp',
+      imgPosition: 'center 25%',
     },
     {
       id: '09',
@@ -363,7 +371,8 @@ export default function StrategicLines() {
           ],
         },
       ],
-      img: 'https://images.unsplash.com/photo-1507668077129-56e32842fceb?w=800&h=600&fit=crop&auto=format',
+      img: '/images/segunda-revision/monitoreo_aves.jpg',
+      imgPosition: 'center 30%',
     },
     {
       id: '10',
@@ -373,29 +382,24 @@ export default function StrategicLines() {
         en: 'Strategic alliances and international cooperation',
       },
       desc: {
-        es: 'Consolidamos alianzas interinstitucionales, cooperación técnica internacional y articulación multiactor con organismos globales, academia y sociedad civil para movilizar recursos, conocimiento e incidencia efectiva.',
-        en: 'We consolidate multi-actor alliances, international technical cooperation, and institutional frameworks with global organizations, academia, and civil society to mobilize resources, expertise, and effective impact.',
+        es: 'Articulamos alianzas con gobiernos, organismos internacionales, universidades, comunidades y sector privado para movilizar conocimiento, cooperación técnica y recursos destinados a proyectos de desarrollo sostenible con impacto territorial.',
+        en: 'We articulate alliances with governments, international organizations, universities, communities, and the private sector to mobilize knowledge, technical cooperation, and resources for sustainable development projects with territorial impact.',
       },
-      odsDestacados: ['16', '17'],
+      odsDestacados: ['17'],
       odsMetas: [
         {
           ods: '17',
           title: { es: 'ODS 17 · Alianzas para Lograr los Objetivos', en: 'SDG 17 · Partnerships for the Goals' },
           metas: [
-            { code: '17.9', text: { es: 'Creación de capacidad internacional para planes de desarrollo', en: 'Enhance international support for implementing effective and targeted capacity-building' } },
-            { code: '17.16', text: { es: 'Alianza mundial multiactor para el desarrollo sostenible', en: 'Enhance the global partnership for sustainable development, complemented by multi-stakeholder partnerships' } },
-            { code: '17.17', text: { es: 'Alianzas público-privadas y de la sociedad civil', en: 'Encourage and promote effective public, public-private and civil society partnerships' } },
-          ],
-        },
-        {
-          ods: '16',
-          title: { es: 'ODS 16 · Paz, Justicia e Instituciones Sólidas', en: 'SDG 16 · Peace, Justice & Strong Institutions' },
-          metas: [
-            { code: '16.b', text: { es: 'Leyes y políticas no discriminatorias en favor del desarrollo sostenible', en: 'Promote and enforce non-discriminatory laws and policies for sustainable development' } },
+            { code: '17.16', text: { es: 'Alianzas entre múltiples interesados', en: 'Enhance the global partnership for sustainable development, complemented by multi-stakeholder partnerships' } },
+            { code: '17.17', text: { es: 'Alianzas públicas, privadas y sociales', en: 'Encourage and promote effective public, public-private and civil society partnerships' } },
+            { code: '17.6', text: { es: 'Cooperación científica y tecnológica', en: 'Enhance international cooperation on and access to science, technology and innovation' } },
+            { code: '17.9', text: { es: 'Fortalecimiento internacional de capacidades', en: 'Enhance international support for implementing effective and targeted capacity-building' } },
           ],
         },
       ],
-      img: 'https://images.unsplash.com/photo-1521295121783-8a321d551ad2?w=800&h=600&fit=crop&auto=format',
+      img: '/images/reuniones-autoridades/luis_embajador_cameron.jpeg',
+      imgPosition: 'center 26%',
     },
   ];
 
@@ -560,10 +564,7 @@ export default function StrategicLines() {
             {filteredLines.map((line, i) => {
               const isExpanded = expandedLine === line.id;
               const allOdsNums = Array.from(
-                new Set([
-                  ...line.odsDestacados.map((n) => n.padStart(2, '0')),
-                  ...line.odsMetas.map((g) => g.ods.padStart(2, '0')),
-                ])
+                new Set(line.odsDestacados.map((n) => n.padStart(2, '0')))
               );
 
               // Patrón mosaico exacto sin huecos para 10, 4 o 2 tarjetas
@@ -620,6 +621,7 @@ export default function StrategicLines() {
                     src={line.img}
                     alt={t(line.title)}
                     className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-[1.1s] ease-out"
+                    style={{ objectPosition: line.imgPosition || 'center 20%' }}
                     loading="lazy"
                   />
 
@@ -729,6 +731,7 @@ export default function StrategicLines() {
                             src={activeLineObj.img}
                             alt={t(activeLineObj.title)}
                             className="w-full h-full object-cover"
+                            style={{ objectPosition: activeLineObj.imgPosition || 'center 20%' }}
                           />
 
                           {/* Degradado limpio para lectura del título sobre la foto */}
@@ -861,35 +864,39 @@ export default function StrategicLines() {
           </AnimatePresence>
 
           {/* ─── CIERRE EDITORIAL ─── */}
-          <div className="mt-20 p-8 sm:p-12 rounded-3xl bg-[#2d2618] text-[#f5efe3] flex flex-col md:flex-row items-center justify-between gap-8 shadow-xl">
-            <div className="space-y-2 max-w-2xl text-center md:text-left">
+          <div className="mt-20 p-8 sm:p-12 rounded-3xl bg-[#2d2618] text-[#f5efe3] flex flex-col items-start justify-between gap-6 shadow-xl">
+            <div className="space-y-2.5 max-w-3xl">
+              <span className="text-[10px] uppercase tracking-[0.24em] font-semibold text-[#c5d68d] block">
+                {t({ es: 'DE LA ESTRATEGIA A LA ACCIÓN', en: 'FROM STRATEGY TO ACTION' })}
+              </span>
               <h3 className="font-serif text-2xl sm:text-3xl font-light leading-snug">
                 {t({
-                  es: 'Un marco vivo que se traduce en proyectos territoriales verificables',
-                  en: 'A living framework that translates into verifiable territorial projects',
+                  es: 'Transformamos conocimiento y cooperación en acciones para el desarrollo sostenible.',
+                  en: 'We transform knowledge and cooperation into actions for sustainable development.',
                 })}
               </h3>
-              <p className="text-sm text-[#d8d2c2]/80 font-light leading-relaxed">
+              <p className="text-sm text-[#d8d2c2]/85 font-light leading-relaxed">
                 {t({
-                  es: 'Explora el catálogo de intervenciones activas, alianzas multilaterales y bancos de germoplasma que materializan estos 10 ejes en campo.',
-                  en: 'Explore the portfolio of active interventions, multilateral partnerships and germplasm banks that ground these 10 action axes in the field.',
+                  es: 'Conoce las iniciativas, proyectos y colaboraciones que articulan nuestras diez líneas estratégicas con los desafíos de la Agenda 2030, la justicia ambiental y el bienestar de las comunidades.',
+                  en: 'Discover the initiatives, projects and collaborations that connect our ten strategic lines with the challenges of the 2030 Agenda, environmental justice and community well-being.',
                 })}
               </p>
             </div>
 
-            <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0 w-full md:w-auto">
+            <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0 w-full sm:w-auto pt-1">
               <Link
                 to="/proyectos"
                 className="w-full sm:w-auto px-6 py-3.5 rounded-full bg-[#4a5a22] hover:bg-[#5a6b2a] text-[#f5efe3] font-sans font-semibold text-xs tracking-wider uppercase transition-all shadow-md text-center flex items-center justify-center gap-2"
               >
-                <span>{t({ es: 'Catálogo de Proyectos', en: 'Project Catalogue' })}</span>
-                <span className="text-sm">&rarr;</span>
+                <span>{t({ es: 'EXPLORAR PROYECTOS', en: 'EXPLORE PROJECTS' })}</span>
+                <span className="text-sm">&#8599;</span>
               </Link>
               <Link
                 to="/agenda-2030"
-                className="w-full sm:w-auto px-6 py-3.5 rounded-full bg-white/10 hover:bg-white/20 text-[#f5efe3] font-sans font-semibold text-xs tracking-wider uppercase transition-all border border-white/20 text-center"
+                className="w-full sm:w-auto px-6 py-3.5 rounded-full bg-white/10 hover:bg-white/20 text-[#f5efe3] font-sans font-semibold text-xs tracking-wider uppercase transition-all border border-white/20 text-center flex items-center justify-center gap-2"
               >
-                <span>{t('nav.agenda2030')}</span>
+                <span>{t({ es: 'ODS Y METAS', en: 'SDGs & TARGETS' })}</span>
+                <span className="text-sm">&#8599;</span>
               </Link>
             </div>
           </div>

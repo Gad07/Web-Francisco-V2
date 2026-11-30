@@ -546,38 +546,8 @@ export default function HeaderNav({
             </div>
           </nav>
 
-          {/* Acciones derecha: Redes sociales oficiales directas (LinkedIn, X, Instagram, Facebook) · Apoya al CGA · Contacto */}
+          {/* Acciones derecha: Apoya al CGA · Contacto */}
           <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
-            {/* ─── Redes Sociales Oficiales Directas (LinkedIn, X, Instagram, Facebook) ─── */}
-            <div className="hidden min-[1080px]:flex items-center gap-0.5 xl:gap-1 text-inherit">
-              {DIRECT_SOCIAL_NETWORKS.map((social) => (
-                <a
-                  key={social.id}
-                  href={social.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title={social.title}
-                  aria-label={social.title}
-                  className={`group relative flex h-8 w-8 items-center justify-center rounded-full transition-all duration-200 active:scale-95 ${
-                    isDarkTheme
-                      ? 'text-[#f5efe3]/80 hover:text-white hover:bg-white/10'
-                      : 'text-[#5c523e]/85 hover:text-[#2d2618] hover:bg-black/[0.04]'
-                  } ${social.hoverClass}`}
-                >
-                  <span className="transition-transform duration-200 group-hover:scale-115 flex items-center justify-center">
-                    <SocialIcon id={social.id} className="w-3.5 h-3.5 fill-current" />
-                  </span>
-                </a>
-              ))}
-            </div>
-
-            {/* Separador vertical sutil */}
-            <div
-              className={`hidden min-[1080px]:block h-4 w-px mx-0.5 xl:mx-1 transition-colors duration-300 ${
-                isDarkTheme ? 'bg-white/20' : 'bg-[#d8ceb6]/90'
-              }`}
-            />
-
             <Link
               to="/apoya"
               className={`group hidden sm:inline-flex h-8.5 md:h-9 items-center px-3 sm:px-3.5 xl:px-4 font-sans text-[11px] xl:text-[12px] font-semibold tracking-[0.05em] uppercase rounded-full transition-all duration-300 ring-1 ring-inset active:scale-[0.97] ${
@@ -718,38 +688,6 @@ export default function HeaderNav({
               </div>
 
               <div className="mt-6 pt-3 flex flex-col gap-3">
-                {/* ─── REDES SOCIALES INSTITUCIONALES (MOBILE) ─── */}
-                <div className="border-t border-[#d8ceb6]/40 pt-4 pb-1">
-                  <div className="flex items-center justify-between mb-2.5">
-                    <span className="text-xs uppercase font-bold tracking-widest text-[#4a5a22] font-sans">
-                      {t('nav.redesSociales') || 'Redes Sociales'}
-                    </span>
-                    <span className="text-[10px] uppercase tracking-wider text-[#7a6e58] font-medium font-sans">
-                      Canales Oficiales
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-4 gap-2">
-                    {DIRECT_SOCIAL_NETWORKS.map((s) => (
-                      <a
-                        key={s.id}
-                        href={s.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        title={s.title}
-                        aria-label={s.title}
-                        className="group flex flex-col items-center justify-center gap-1.5 py-3 rounded-2xl bg-white/75 border border-[#d8ceb6]/60 text-[#3a3020] hover:text-[#4a5a22] hover:bg-white active:scale-95 transition-all shadow-xs"
-                      >
-                        <span className="w-5 h-5 flex items-center justify-center transition-transform duration-200 group-hover:scale-115">
-                          <SocialIcon id={s.id} className="w-4 h-4 fill-current" />
-                        </span>
-                        <span className="text-[10px] font-semibold tracking-tight text-center truncate max-w-full px-0.5">
-                          {s.shortName}
-                        </span>
-                      </a>
-                    ))}
-                  </div>
-                </div>
-
                 <div className="flex items-center justify-between border-t border-[#d8ceb6]/40 pt-3 pb-1">
                   <span className="text-xs text-[#7a6e58] uppercase font-semibold tracking-wider font-sans">
                     {t('nav.idioma') || 'Idioma'}

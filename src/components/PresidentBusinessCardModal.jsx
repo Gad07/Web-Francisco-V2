@@ -22,14 +22,14 @@ export default function PresidentBusinessCardModal({ isOpen, onClose, member }) 
 
   if (!isOpen || !member) return null;
 
-  const phoneMx = member.social?.phoneMx || '+52 55 3083 1032';
-  const phoneCa = member.social?.phoneCa || '+1 437 290 8820';
+  const phoneMx = member.social?.phoneMx || '+52 55 4569 1548';
+  const phoneCa = member.social?.phoneCa || '+1 437 616 6028';
   const rawEmails = member.social?.emails || member.social?.email || 'presidencia@consejocga.org';
   const emailList = (Array.isArray(rawEmails) ? rawEmails : String(rawEmails).split(/[\n,;]+/))
     .map(e => e.trim())
     .filter(Boolean);
   const email = emailList[0] || 'presidencia@consejocga.org';
-  const whatsappUrl = member.social?.whatsapp || 'https://wa.me/525530831032';
+  const whatsappUrl = member.social?.whatsapp || 'https://wa.me/525545691548';
   const website = 'www.consejocga.org';
   const roleName = member.displayRole ? t(member.displayRole) : (member.role ? t(member.role) : 'Consejero Presidente');
 

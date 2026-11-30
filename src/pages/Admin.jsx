@@ -8102,7 +8102,7 @@ export default function Admin() {
                                     social: { ...(editingGovMember.social || {}), phoneMx: e.target.value },
                                   })
                                 }
-                                placeholder="+52 55 3083 1032"
+                                placeholder="+52 55 4569 1548"
                                 className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#d8ceb6] text-xs text-[#2d2618]"
                               />
                             </div>
@@ -8118,7 +8118,7 @@ export default function Admin() {
                                     social: { ...(editingGovMember.social || {}), phoneCa: e.target.value },
                                   })
                                 }
-                                placeholder="+1 437 290 8820"
+                                placeholder="+1 437 616 6028"
                                 className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#d8ceb6] text-xs text-[#2d2618]"
                               />
                             </div>

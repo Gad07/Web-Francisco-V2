@@ -355,16 +355,18 @@ export default function Contact() {
                           {t({ es: 'Teléfono', en: 'Telephone' })}
                         </span>
                         <a
-                          href="tel:+525530831032"
+                          href="https://wa.me/525545691548"
+                          target="_blank"
+                          rel="noopener noreferrer"
                           className="text-xs sm:text-sm font-semibold text-[#221e16] hover:text-[#4a5a22] transition-colors truncate block"
                         >
-                          (+52) 55 3083 1032
+                          (+52) 55 4569 1548
                         </a>
                       </div>
                     </div>
                     <button
                       type="button"
-                      onClick={() => handleCopy('+52 55 3083 1032', 'phoneMx')}
+                      onClick={() => handleCopy('+52 55 4569 1548', 'phoneMx')}
                       className="p-1.5 rounded-lg text-[#6b6048] hover:text-[#2d2618] hover:bg-white transition-colors cursor-pointer shrink-0 ml-2"
                       title="Copiar teléfono"
                     >
@@ -428,16 +430,18 @@ export default function Contact() {
                           {t({ es: 'Teléfono', en: 'Telephone' })}
                         </span>
                         <a
-                          href="tel:+14372908820"
+                          href="https://wa.me/14376166028"
+                          target="_blank"
+                          rel="noopener noreferrer"
                           className="text-xs sm:text-sm font-semibold text-[#221e16] hover:text-[#4a5a22] transition-colors truncate block"
                         >
-                          (+1) 437 290 8820
+                          (+1) 437 616 6028
                         </a>
                       </div>
                     </div>
                     <button
                       type="button"
-                      onClick={() => handleCopy('+1 437 290 8820', 'phoneCa')}
+                      onClick={() => handleCopy('+1 437 616 6028', 'phoneCa')}
                       className="p-1.5 rounded-lg text-[#6b6048] hover:text-[#2d2618] hover:bg-white transition-colors cursor-pointer shrink-0 ml-2"
                       title="Copiar teléfono"
                     >

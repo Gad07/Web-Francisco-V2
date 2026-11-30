@@ -33,155 +33,97 @@ export default function EditorialOverlay({
 
   const biomesData = [
     {
-      id: 'selva',
-      title: { es: 'Bosques Amazónicos', en: 'Amazon Forests' },
-      tag: { es: 'Selva Tropical', en: 'Tropical Rainforest' },
+      id: 'territorios',
+      title: { es: 'Territorios para el desarrollo sostenible', en: 'Territories for sustainable development' },
+      tag: { es: 'Desarrollo Sostenible', en: 'Sustainable Development' },
       mediaType: 'image',
-      src: 'https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?w=1920&q=85&fit=crop&auto=format',
-      cardImg: 'https://images.unsplash.com/photo-1626657171364-4af23203469b?w=700&h=900&fit=crop&auto=format',
+      src: '/images/segunda-revision/vancouver.jpg',
+      cardImg: '/images/segunda-revision/vancouver.jpg',
       subtitle: {
-        es: 'El gran regulador bioclimático y reservorio genético del planeta',
-        en: "The great bioclimatic regulator and genetic reservoir of the planet",
-      },
-      alert: {
-        es: 'El 17% de la cuenca amazónica ha sido deforestada; el punto de no retorno ecológico se sitúa entre el 20% y 25%.',
-        en: '17% of the Amazon basin has been deforested; the ecological point of no return lies between 20% and 25%.',
+        es: 'Ecosistemas, comunidades y oportunidades que avanzan juntos.',
+        en: 'Ecosystems, communities and opportunities moving forward together.',
       },
       desc: {
-        es: 'El bioma amazónico alberga el 10% de todas las especies conocidas en la Tierra y bombea ríos voladores de vapor de agua que alimentan el ciclo hidrológico de todo el continente. El Consejo Global Ambiental interviene mediante el establecimiento de 47 corredores bioculturales continuos, monitoreo satelital en tiempo real y gobernanza compartida con pueblos originarios para blindar el territorio frente a la tala y la minería ilícita.',
-        en: 'The Amazon biome hosts 10% of all known species on Earth and pumps flying rivers of water vapour that feed the hydrological cycle of the entire continent. The Global Environmental Council intervenes by establishing 47 continuous biocultural corridors, real-time satellite monitoring and governance shared with indigenous peoples to shield the territory from logging and illegal mining.',
+        es: 'Impulsamos iniciativas que articulan conservación de la biodiversidad, restauración ecológica y sistemas agroalimentarios sostenibles con la participación de las comunidades. Vinculamos conocimiento científico, saberes ancestrales y cooperación institucional para fortalecer el bienestar territorial y contribuir a la Agenda 2030.',
+        en: 'We drive initiatives that articulate biodiversity conservation, ecological restoration, and sustainable agri-food systems with community participation. We link scientific knowledge, ancestral wisdom, and institutional cooperation to strengthen territorial well-being and contribute to the 2030 Agenda.',
       },
-      actionsTitle: { es: 'Estrategia Territorial Activa', en: 'Active Territorial Strategy' },
-      actions: [
-        {
-          es: 'Despliegue de patrullas comunitarias equipadas con telemetría satelital y drones de largo alcance.',
-          en: 'Deployment of community patrols equipped with satellite telemetry and long-range drones.',
-        },
-        {
-          es: 'Reforestación con más de 120 especies nativas para restablecer la canopea en zonas degradadas.',
-          en: 'Reforestation with more than 120 native species to re-establish the canopy in degraded areas.',
-        },
-        {
-          es: 'Consolidación de bancos de germoplasma y parcelas agroforestales regenerativas.',
-          en: 'Strengthening of germplasm banks and regenerative agroforestry plots.',
-        },
-      ],
       metrics: [
         {
-          val: '1.2M ha',
-          label: { es: 'Bajo monitoreo satelital activo', en: 'Under active satellite monitoring' },
+          val: '+ 6,890',
+          label: { es: 'Personas de alcance reportado.', en: 'People reached (reported).' },
         },
         {
-          val: '47',
-          label: { es: 'Corredores bioculturales blindados', en: 'Protected biocultural corridors' },
+          val: '+ 1,500',
+          label: { es: 'Semillas nativas registradas.', en: 'Registered native seeds.' },
         },
         {
-          val: '120k+',
-          label: { es: 'Especies protegidas en territorio', en: 'Species protected on the territory' },
+          val: '50',
+          label: { es: 'Especies nativas representadas.', en: 'Native species represented.' },
         },
       ],
-      ods: { es: 'ODS 15 (Vida Terrestre) y ODS 13 (Acción por el Clima)', en: 'SDG 15 (Life on Land) and SDG 13 (Climate Action)' },
+      ods: { es: '2, 6, 11, 12, 13 y 15.', en: '2, 6, 11, 12, 13 and 15.' },
     },
     {
-      id: 'arrecifes',
-      title: { es: 'Arrecifes de Coral', en: 'Coral Reefs' },
-      tag: { es: 'Océano Tropical', en: 'Tropical Ocean' },
-      mediaType: 'video',
-      videoSrc: '/video/gemini_generated_video_7df380fb.mp4',
-      src: 'https://images.unsplash.com/photo-1623880132570-ab1b4297c8c2?w=1920&q=85&fit=crop&auto=format',
-      cardImg: 'https://images.unsplash.com/photo-1623880132570-ab1b4297c8c2?w=700&h=900&fit=crop&auto=format',
+      id: 'gobernanza',
+      title: { es: 'Gobernanza y justicia ambiental', en: 'Environmental governance and justice' },
+      tag: { es: 'Gobernanza y Justicia', en: 'Governance & Justice' },
+      mediaType: 'image',
+      src: '/images/segunda-revision/pex_ms_1.jpg',
+      cardImg: '/images/segunda-revision/pex_ms_1.jpg',
       subtitle: {
-        es: 'El latido azul que oxigena y defiende las costas de la biosfera',
-        en: "The blue heartbeat that oxygenates and defends the coasts of the biosphere",
-      },
-      alert: {
-        es: 'El 50% de los arrecifes coralinos globales han colapsado en cinco décadas por estrés térmico y acidificación oceánica.',
-        en: '50% of the world’s coral reefs have collapsed in five decades due to thermal stress and ocean acidification.',
+        es: 'Política pública, participación comunitaria y corresponsabilidad territorial.',
+        en: 'Public policy, community participation and territorial co-responsibility.',
       },
       desc: {
-        es: 'A pesar de ocupar menos del 0.2% de la superficie marina, los arrecifes sustentan más de una cuarta parte de toda la vida en los océanos y absorben hasta el 97% de la energía del oleaje durante huracanes. El Consejo Global Ambiental opera programas de microfragmentación asistida, viveros submarinos y restauración de barreras arrecifales en 200 hectáreas marinas prioritarias.',
-        en: 'Despite covering less than 0.2% of the ocean surface, reefs sustain more than a quarter of all life in the oceans and absorb up to 97% of wave energy during hurricanes. The Global Environmental Council runs assisted microfragmentation programmes, underwater nurseries and reef-barrier restoration across 200 priority marine hectares.',
+        es: 'Diseñamos propuestas de política pública, análisis normativos y mecanismos de participación para fortalecer la gobernanza ambiental, la justicia y la corresponsabilidad entre autoridades, comunidades y sectores sociales en favor del desarrollo sostenible.',
+        en: 'We design public policy proposals, regulatory analyses, and participation mechanisms to strengthen environmental governance, justice, and co-responsibility among authorities, communities, and social sectors for sustainable development.',
       },
-      actionsTitle: { es: 'Estrategia de Restauración Marina', en: 'Marine Restoration Strategy' },
-      actions: [
-        {
-          es: 'Viveros de microfragmentación con cepas de corales resilientes a fluctuaciones térmicas.',
-          en: 'Microfragmentation nurseries with coral strains resilient to thermal fluctuations.',
-        },
-        {
-          es: 'Regulación de escorrentías terrestres y cuencas altas para asegurar aguas cristalinas y libres de agroquímicos.',
-          en: 'Regulation of land runoff and upper watersheds to ensure clear water free of agrochemicals.',
-        },
-        {
-          es: 'Monitoreo bioacústico y batimétrico para evaluar el retorno de cardúmenes y cadenas tróficas.',
-          en: 'Bioacoustic and bathymetric monitoring to assess the return of schools and food chains.',
-        },
-      ],
       metrics: [
         {
-          val: '200 ha',
-          label: { es: 'Arrecifes en restauración asistida', en: 'Reefs under assisted restoration' },
+          val: '10',
+          label: { es: 'Líneas estratégicas institucionales.', en: 'Institutional strategic lines.' },
         },
         {
-          val: '70%',
-          label: { es: 'Oxígeno biosférico generado en el mar', en: 'Biospheric oxygen generated at sea' },
+          val: '3',
+          label: { es: 'Entidades con propuestas de alcance estatal.', en: 'States with statewide proposals.' },
         },
         {
-          val: '97%',
-          label: { es: 'Atenuación de energía de oleaje costero', en: 'Coastal wave energy attenuation' },
+          val: '8',
+          label: { es: 'Propuestas municipales de intervención.', en: 'Municipal intervention proposals.' },
         },
       ],
-      ods: { es: 'ODS 14 (Vida Submarina) y ODS 17 (Alianzas Estratégicas)', en: 'SDG 14 (Life Below Water) and SDG 17 (Partnerships for the Goals)' },
+      ods: { es: '10, 11, 13, 16 y 17.', en: '10, 11, 13, 16 and 17.' },
     },
     {
-      id: 'glaciares',
-      title: { es: 'Glaciares Polares', en: 'Polar Glaciers' },
-      tag: { es: 'Ártico y Antártida', en: 'Arctic and Antarctic' },
+      id: 'cooperacion',
+      title: { es: 'Conocimiento y cooperación internacional', en: 'Knowledge and international cooperation' },
+      tag: { es: 'Ciencia y Cooperación', en: 'Science & Cooperation' },
       mediaType: 'image',
-      src: 'https://images.unsplash.com/photo-1517411032315-54ef2cb783bb?w=1920&q=85&fit=crop&auto=format',
-      cardImg: 'https://images.unsplash.com/photo-1758794093166-271d03ffd941?w=700&h=900&fit=crop&auto=format',
+      src: '/images/segunda-revision/medellin.jpg',
+      cardImg: '/images/segunda-revision/medellin.jpg',
       subtitle: {
-        es: 'Los gigantes de hielo que regulan el albedo y el equilibrio térmico planetario',
-        en: 'The ice giants that regulate albedo and the planetary thermal balance',
-      },
-      alert: {
-        es: 'Los polos se calientan cuatro veces más rápido que la media mundial, alterando la corriente en chorro y la circulación oceánica.',
-        en: 'The poles are warming four times faster than the global average, altering the jet stream and ocean circulation.',
+        es: 'Investigación aplicada, educación ambiental y alianzas estratégicas.',
+        en: 'Applied research, environmental education and strategic alliances.',
       },
       desc: {
-        es: 'Los campos de hielo y masas glaciares actúan como el gran escudo térmico de la Tierra, reflejando el 85% de la radiación solar incidente. El retroceso glacial amenaza el abastecimiento de agua dulce de millones de personas y desestabiliza patrones climáticos globales. El Consejo mantiene telemetría satelital en 3,200 glaciares e impulsa tratados vinculantes de moratoria extractiva polar.',
-        en: 'Ice fields and glaciers act as the great thermal shield of the Earth, reflecting 85% of incident solar radiation. Glacial retreat threatens the freshwater supply of millions of people and destabilises global climate patterns. The Council maintains satellite telemetry on 3,200 glaciers and promotes binding treaties for a polar extraction moratorium.',
+        es: 'Promovemos el intercambio de conocimientos, la investigación científica, la educación ambiental y la cooperación técnica entre instituciones, comunidades y redes de América y Europa para desarrollar soluciones sostenibles con aplicación territorial.',
+        en: 'We promote knowledge exchange, scientific research, environmental education, and technical cooperation among institutions, communities, and networks across the Americas and Europe to develop sustainable solutions with territorial application.',
       },
-      actionsTitle: { es: 'Estrategia de Alerta e Incidencia Polar', en: 'Polar Alert and Advocacy Strategy' },
-      actions: [
-        {
-          es: 'Monitoreo glaciológico de 3,200 frentes glaciares mediante radar de apertura sintética e interferometría.',
-          en: 'Glaciological monitoring of 3,200 glacier fronts using synthetic aperture radar and interferometry.',
-        },
-        {
-          es: 'Promoción diplomática de santuarios polares y proscripción estricta de minería en fondos marinos árticos.',
-          en: 'Diplomatic promotion of polar sanctuaries and a strict ban on mining in Arctic seabeds.',
-        },
-        {
-          es: 'Modelos predictivos de aumento del nivel del mar transferidos a gobiernos locales y comunidades costeras.',
-          en: 'Sea level rise predictive models transferred to local governments and coastal communities.',
-        },
-      ],
       metrics: [
         {
-          val: '3,200',
-          label: { es: 'Glaciares bajo telemetría científica', en: 'Glaciers under scientific telemetry' },
+          val: '5',
+          label: { es: 'Países en proyección y vinculación.', en: 'Countries in international projection.' },
         },
         {
-          val: '4x',
-          label: { es: 'Velocidad de calentamiento polar', en: 'Polar warming rate' },
+          val: '29',
+          label: { es: 'Actividades de apropiación territorial.', en: 'Territorial stewardship activities.' },
         },
         {
-          val: '100%',
-          label: { es: 'Compromiso con la moratoria polar', en: 'Commitment to the polar moratorium' },
+          val: '17',
+          label: { es: 'ODS como marco de referencia global.', en: 'SDGs as global reference framework.' },
         },
       ],
-      ods: { es: 'ODS 13 (Acción por el Clima) y ODS 16 (Paz y Justicia Institucional)', en: 'SDG 13 (Climate Action) and SDG 16 (Peace, Justice and Strong Institutions)' },
+      ods: { es: '4, 9, 13, 15 y 17.', en: '4, 9, 13, 15 and 17.' },
     },
   ];
 
@@ -1275,60 +1217,60 @@ export default function EditorialOverlay({
                 num: '01',
                 tag: { es: 'Gobernanza', en: 'Governance' },
                 ods: { es: 'ODS 16 y 17', en: 'SDG 16 & 17' },
-                title: { es: 'Gobernanza Ambiental y Política Pública', en: 'Environmental Governance and Public Policy' },
+                title: { es: 'Gobernanza ambiental y política pública', en: 'Environmental governance and public policy' },
                 desc: {
-                  es: 'Agendas estratégicas, dictámenes técnicos vinculantes, análisis regulatorio e incidencia pública ante los tres órdenes de gobierno.',
-                  en: 'Strategic agendas, binding technical opinions, regulatory analysis and public advocacy before all three levels of government.',
+                  es: 'Diseñamos propuestas de política pública, análisis normativos y mecanismos de participación para fortalecer la gobernanza ambiental, la justicia y la corresponsabilidad entre autoridades, comunidades y sectores sociales.',
+                  en: 'We design public policy proposals, normative analyses, and participatory mechanisms to strengthen environmental governance, justice, and shared responsibility among authorities, communities, and social sectors.',
                 },
               },
               {
                 num: '02',
                 tag: { es: 'Resiliencia', en: 'Resilience' },
-                ods: { es: 'ODS 13', en: 'SDG 13' },
-                title: { es: 'Cambio Climático y Transición Justa', en: 'Climate Change and Just Transition' },
+                ods: { es: 'ODS 7, 8, 11 y 13', en: 'SDG 7, 8, 11 & 13' },
+                title: { es: 'Cambio climático, resiliencia y transición justa', en: 'Climate change, resilience and just transition' },
                 desc: {
-                  es: 'Mitigación, adaptación territorial, soluciones basadas en la naturaleza y gestión integral de riesgos ante eventos climáticos extremos.',
-                  en: 'Mitigation, territorial adaptation, nature-based solutions and comprehensive risk management in the face of extreme weather events.',
+                  es: 'Impulsamos la mitigación y adaptación climática, la transición energética justa y las soluciones basadas en la naturaleza para reducir riesgos, promover el uso sostenible de los recursos y fortalecer la resiliencia territorial.',
+                  en: 'We drive climate mitigation and adaptation, just energy transition, and nature-based solutions to reduce risks, promote sustainable resource use, and strengthen territorial resilience.',
                 },
               },
               {
                 num: '03',
                 tag: { es: 'Biodiversidad', en: 'Biodiversity' },
-                ods: { es: 'ODS 15', en: 'SDG 15' },
-                title: { es: 'Conservación y Restauración Ecosistémica', en: 'Conservation and Ecosystem Restoration' },
+                ods: { es: 'ODS 6 y 15', en: 'SDG 6 & 15' },
+                title: { es: 'Conservación de la biodiversidad y restauración ecológica', en: 'Biodiversity conservation and ecological restoration' },
                 desc: {
-                  es: 'Reforestación con especies nativas, conectividad biológica, monitoreo de especies clave y restauración de cuencas hidrológicas.',
-                  en: 'Reforestation with native species, biological connectivity, monitoring of keystone species and restoration of hydrological basins.',
+                  es: 'Promovemos la conservación y restauración de bosques, suelos, ríos, humedales y cuencas, integrando soluciones basadas en la naturaleza, conocimiento científico y participación comunitaria para recuperar los servicios ecosistémicos.',
+                  en: 'We champion the conservation and restoration of forests, soils, rivers, wetlands, and watersheds, integrating nature-based solutions, scientific knowledge, and community participation to recover ecosystem services.',
                 },
               },
               {
                 num: '04',
                 tag: { es: 'Territorio', en: 'Territory' },
-                ods: { es: 'ODS 11', en: 'SDG 11' },
-                title: { es: 'Ordenamiento Territorial y Cohesión Social', en: 'Territorial Planning and Social Cohesion' },
+                ods: { es: 'ODS 1, 10, 11 y 16', en: 'SDG 1, 10, 11 & 16' },
+                title: { es: 'Ordenamiento territorial, justicia ambiental y cohesión social', en: 'Territorial planning, environmental justice and social cohesion' },
                 desc: {
-                  es: 'Defensa del suelo de conservación, prevención de ilícitos ambientales y empoderamiento de núcleos agrarios y asambleas ejidales.',
-                  en: 'Defence of conservation land, prevention of environmental crime and empowerment of farming communities and communal assemblies.',
+                  es: 'Impulsamos la planificación territorial participativa, la protección del patrimonio biocultural y la justicia ambiental, fortaleciendo los derechos comunitarios, la inclusión social y el acceso equitativo a los recursos naturales.',
+                  en: 'We foster participatory territorial planning, biocultural heritage protection, and environmental justice, strengthening community rights, social inclusion, and equitable access to natural resources.',
                 },
               },
               {
                 num: '05',
-                tag: { es: 'Metas Globales', en: 'Global Goals' },
-                ods: { es: 'Agenda 2030', en: 'Agenda 2030' },
-                title: { es: 'Cumplimiento y Auditoría de ODS', en: 'SDG Compliance and Audit' },
+                tag: { es: 'Agenda 2030', en: '2030 Agenda' },
+                ods: { es: 'ODS 16 y 17', en: 'SDG 16 & 17' },
+                title: { es: 'Implementación y seguimiento de la Agenda 2030', en: 'Implementation and monitoring of the 2030 Agenda' },
                 desc: {
-                  es: 'Integración transversal de los Objetivos de Desarrollo Sostenible, matrices de indicadores verificables y rendición de cuentas pública.',
-                  en: 'Cross-cutting integration of the Sustainable Development Goals, verifiable indicator matrices and public accountability.',
+                  es: 'Acompañamos la implementación de la Agenda 2030 mediante diagnósticos, indicadores, seguimiento de metas y evaluación de políticas y proyectos, fortaleciendo la transparencia y la toma de decisiones basadas en evidencia.',
+                  en: 'We support 2030 Agenda implementation through diagnostics, indicator frameworks, target monitoring, and policy/project evaluations, bolstering transparency and evidence-based decision making.',
                 },
               },
               {
                 num: '06',
                 tag: { es: 'Alimentación', en: 'Food Systems' },
-                ods: { es: 'ODS 2 y Una Salud', en: 'SDG 2 & One Health' },
-                title: { es: 'Sistemas Agroalimentarios y Soberanía', en: 'Agri-Food Systems and Sovereignty' },
+                ods: { es: 'ODS 2, 8 y 12', en: 'SDG 2, 8 & 12' },
+                title: { es: 'Sistemas agroalimentarios y soberanía alimentaria', en: 'Agri-food systems and food sovereignty' },
                 desc: {
-                  es: 'Prácticas sustentables, protección de semillas nativas, bioinsumos, bienestar animal y circuitos cortos de comercialización justa.',
-                  en: 'Sustainable practices, protection of native seeds, bio-inputs, animal welfare and short fair-trade supply chains.',
+                  es: 'Promovemos la agroecología, la conservación de semillas nativas, la reducción de pérdidas alimentarias y los circuitos cortos de comercialización para fortalecer la producción sostenible y los medios de vida rurales.',
+                  en: 'We promote agroecology, native seed conservation, food loss reduction, and short commercialization circuits to empower sustainable production and rural livelihoods.',
                 },
               },
             ].map((pillar, idx) => (
@@ -1356,19 +1298,19 @@ export default function EditorialOverlay({
         </div>
       </section>
 
-      {/* CAPÍTULO 5: ECOSISTEMAS */}
+      {/* CAPÍTULO 5: ACCIÓN INTEGRAL PARA EL DESARROLLO SOSTENIBLE */}
       <section id="ecosistemas" className="relative py-28 px-8 md:px-20 overflow-hidden bg-[#f5efe3] border-t border-[#d8ceb6]">
         <div className="orb orb-ocean orb-drift w-[40vw] h-[40vw] max-w-[600px] max-h-[600px] -top-[16%] -left-[10%] opacity-50" aria-hidden />
         <div className="max-w-7xl mx-auto relative">
           <Reveal>
             <div className="text-center max-w-3xl mx-auto mb-16">
               <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl text-[#2d2618] font-light tracking-tight">
-                {t({ es: 'Cada bioma cuenta', en: 'Every biome has a story' })}
+                {t({ es: 'Acción integral para el desarrollo sostenible', en: 'Comprehensive action for sustainable development' })}
               </h2>
               <p className="mt-4 text-sm sm:text-base leading-relaxed text-[#6b6048] font-light max-w-2xl mx-auto font-sans">
                 {t({
-                  es: 'Intervención estratégica en los biomas más amenazados del planeta mediante ciencia aplicada, gobernanza territorial y monitoreo continuo.',
-                  en: 'Strategic intervention in the most threatened biomes on the planet through applied science, territorial governance and continuous monitoring.',
+                  es: 'Articulamos conocimiento, participación comunitaria y cooperación institucional para impulsar la Agenda 2030, fortalecer la gobernanza y la justicia ambiental, y promover soluciones sostenibles en los territorios.',
+                  en: 'We articulate knowledge, community participation, and institutional cooperation to advance the 2030 Agenda, strengthen environmental governance and justice, and promote sustainable solutions across territories.',
                 })}
               </p>
             </div>
@@ -1397,7 +1339,7 @@ export default function EditorialOverlay({
                         {ecoTitle}
                       </h3>
                       <div className="inline-flex items-center gap-2 text-xs uppercase tracking-widest font-semibold text-[#f5efe3] group-hover:text-[#cde48e] transition-colors">
-                        <span>{t({ es: 'Explorar Inmersión', en: 'Explore Immersion' })}</span>
+                        <span>{t({ es: 'Explorar más', en: 'Explore more' })}</span>
                         <span className="transition-transform duration-300 group-hover:translate-x-1.5">&rarr;</span>
                       </div>
                     </div>
@@ -1410,19 +1352,25 @@ export default function EditorialOverlay({
 
         <AnimatePresence>
           {selectedBiome !== null && (
-            <motion.div id="biome-modal" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }} className="fixed inset-0 z-[9999] flex flex-col justify-between overflow-y-auto bg-black text-slate-100">
+            <motion.div id="biome-modal" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }} className="fixed inset-0 z-[9999] flex flex-col justify-between overflow-y-auto text-slate-100">
               {biomesData[selectedBiome].mediaType === 'video' ? (
                 <video src={biomesData[selectedBiome].videoSrc} autoPlay loop muted playsInline className="fixed inset-0 w-full h-full object-cover pointer-events-none" />
               ) : (
                 <img src={biomesData[selectedBiome].src} alt={t(biomesData[selectedBiome].title)} className="fixed inset-0 w-full h-full object-cover pointer-events-none" />
               )}
 
-              <div className="fixed inset-0 bg-gradient-to-t from-black/95 via-black/60 to-black/30 pointer-events-none" />
+              {/* Degradado envolvente sutil para dar legibilidad sin cortar con bloque negro */}
+              <div
+                className="fixed inset-0 pointer-events-none"
+                style={{
+                  background: 'linear-gradient(to top, rgba(12,10,7,0.92) 0%, rgba(12,10,7,0.72) 35%, rgba(12,10,7,0.38) 65%, rgba(12,10,7,0.65) 100%)',
+                }}
+              />
 
-              <div className="relative z-20 w-full px-4 sm:px-8 md:px-16 py-4 sm:py-7 flex items-center justify-between pointer-events-auto">
+              <div className="relative z-20 w-full px-4 sm:px-8 md:px-16 py-4 sm:py-6 flex items-center justify-between pointer-events-auto shrink-0">
                 <div className="text-[11px] sm:text-xs uppercase tracking-[0.22em] text-[#d8ceb6] font-semibold drop-shadow-sm">{t(biomesData[selectedBiome].tag)}</div>
 
-                <div className="hidden md:flex items-center gap-1.5 bg-black/30 p-1.5 rounded-full border border-white/15 backdrop-blur-md">
+                <div className="hidden md:flex items-center gap-1.5 bg-black/40 p-1.5 rounded-full border border-white/20 backdrop-blur-md">
                   {biomesData.map((b, i) => (
                     <button key={b.id} onClick={() => setSelectedBiome(i)} className={`px-4 py-1.5 rounded-full text-xs font-sans transition-all duration-300 cursor-pointer ${selectedBiome === i ? 'bg-white/25 text-white font-medium border border-white/30 shadow-sm' : 'text-slate-300 hover:text-white'}`}>
                       {t(b.title)}
@@ -1433,7 +1381,7 @@ export default function EditorialOverlay({
                 <button
                   onClick={() => setSelectedBiome(null)}
                   className="group inline-flex items-center gap-2 rounded-full px-4 py-2 sm:px-5 sm:py-2.5 bg-black/50 hover:bg-[#f5efe3] text-[#f5efe3] hover:text-[#2d2618] backdrop-blur-xl border border-white/25 hover:border-[#f5efe3] text-[10px] sm:text-[11px] font-sans font-semibold uppercase tracking-[0.2em] transition-all duration-300 active:scale-[0.96] shadow-[0_10px_30px_-8px_rgba(0,0,0,0.5)] cursor-pointer"
-                  aria-label={t({ es: 'Cerrar inmersión', en: 'Close immersion' })}
+                  aria-label={t({ es: 'Cerrar ventana', en: 'Close window' })}
                 >
                   <span>{t({ es: 'Cerrar', en: 'Close' })}</span>
                   <span className="flex items-center justify-center w-4 h-4 rounded-full bg-white/15 group-hover:bg-[#2d2618]/10 transition-colors">
@@ -1444,31 +1392,31 @@ export default function EditorialOverlay({
                 </button>
               </div>
 
-              <div className="relative z-20 max-w-6xl mx-auto w-full px-4 sm:px-8 md:px-16 py-8 md:py-20 flex-1 flex flex-col justify-end">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-end">
-                  <div className="lg:col-span-7 space-y-4 sm:space-y-6">
-                    <h2 className="font-serif text-3xl sm:text-5xl md:text-6xl text-white font-light tracking-tight leading-[1.05]">{t(biomesData[selectedBiome].title)}</h2>
-                    <p className="font-serif text-lg sm:text-xl md:text-2xl text-[#d8ceb6] font-light italic leading-snug">&ldquo;{t(biomesData[selectedBiome].subtitle)}&rdquo;</p>
-                    <p className="text-xs sm:text-base text-slate-300 font-light leading-relaxed max-w-xl font-sans">{t(biomesData[selectedBiome].desc)}</p>
+              <div className="relative z-20 max-w-6xl mx-auto w-full px-4 sm:px-8 md:px-16 py-6 md:py-10 my-auto flex-1 flex flex-col justify-center">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
+                  <div className="lg:col-span-7 space-y-4 sm:space-y-5">
+                    <h2 className="font-serif text-3xl sm:text-5xl md:text-5xl lg:text-[54px] text-white font-light tracking-tight leading-[1.08] drop-shadow-md">{t(biomesData[selectedBiome].title)}</h2>
+                    <p className="font-serif text-lg sm:text-xl md:text-2xl text-[#d8ceb6] font-light italic leading-snug drop-shadow-sm">&ldquo;{t(biomesData[selectedBiome].subtitle)}&rdquo;</p>
+                    <p className="text-xs sm:text-sm md:text-base text-slate-200/90 font-light leading-relaxed max-w-xl font-sans drop-shadow-sm">{t(biomesData[selectedBiome].desc)}</p>
                     <div className="pt-2 flex items-center gap-4">
-                      <Link to="/proyectos" onClick={() => setSelectedBiome(null)} className="inline-flex items-center gap-2 py-2.5 sm:py-3 px-5 sm:px-7 rounded-full bg-[#f5efe3] hover:bg-white text-[#2d2618] font-semibold text-[11px] sm:text-xs uppercase tracking-widest transition-all duration-300 shadow-xl group">
-                        <div>{t({ es: 'Ver Proyectos Territoriales', en: 'View Territorial Projects' })}</div>
+                      <Link to="/proyectos" onClick={() => setSelectedBiome(null)} className="inline-flex items-center gap-2 py-3 px-6 sm:px-8 rounded-full bg-[#f5efe3] hover:bg-white text-[#2d2618] font-semibold text-[11px] sm:text-xs uppercase tracking-widest transition-all duration-300 shadow-xl group cursor-pointer">
+                        <div>{t({ es: 'CONOCER NUESTROS PROYECTOS', en: 'EXPLORE OUR PROJECTS' })}</div>
                         <div className="transition-transform duration-300 group-hover:translate-x-1">&rarr;</div>
                       </Link>
                     </div>
                   </div>
 
-                  <div className="lg:col-span-5 space-y-6 sm:space-y-8 lg:border-l lg:border-white/15 lg:pl-10">
-                    <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-4 sm:gap-6">
+                  <div className="lg:col-span-5 space-y-6 sm:space-y-7 lg:border-l lg:border-white/20 lg:pl-10">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-5 sm:gap-6">
                       {biomesData[selectedBiome].metrics.map((m, mIdx) => (
                         <div key={mIdx}>
-                          <div className="font-serif text-3xl sm:text-4xl md:text-5xl text-[#f5efe3] font-light mb-0.5">{m.val}</div>
-                          <div className="text-[11px] sm:text-xs text-slate-400 font-sans font-light tracking-wide">{t(m.label)}</div>
+                          <div className="font-serif text-3xl sm:text-4xl md:text-5xl text-[#f5efe3] font-light mb-1 leading-none drop-shadow-md">{m.val}</div>
+                          <div className="text-[11px] sm:text-xs text-slate-300 font-sans font-medium tracking-wide drop-shadow-sm">{t(m.label)}</div>
                         </div>
                       ))}
                     </div>
-                    <div className="pt-4 border-t border-white/10 text-xs text-slate-400 font-light">
-                      <span className="text-[#d8ceb6] font-medium">{t({ es: 'Alineación ODS:', en: 'SDG alignment:' })}</span> {t(biomesData[selectedBiome].ods)}
+                    <div className="pt-4 border-t border-white/15 text-xs text-slate-300 font-light drop-shadow-sm">
+                      <span className="text-[#d8ceb6] font-semibold uppercase tracking-wider text-[11px] mr-1">{t({ es: 'ODS:', en: 'SDGs:' })}</span> {t(biomesData[selectedBiome].ods)}
                     </div>
                   </div>
                 </div>

@@ -31,15 +31,15 @@ export default function PresidentBusinessCard({ memberId }) {
       : (m.id === 'luis-garcia' || (typeof m.role?.es === 'string' && m.role.es.toLowerCase().includes('presidente')))
   ) || (isSolorio ? sourceMembers.find(m => m.id === 'francisco-solorio') : sourceMembers[0]);
 
-  const phoneMx = member.social?.phoneMx || '+52 55 3083 1032';
-  const phoneCa = member.social?.phoneCa || '+1 437 290 8820';
+  const phoneMx = member.social?.phoneMx || '+52 55 4569 1548';
+  const phoneCa = member.social?.phoneCa || '+1 437 616 6028';
   const rawEmails = member.social?.emails || member.social?.email || (isSolorio ? 'secretaria@consejocga.org' : 'presidencia@consejocga.org');
   const emailList = (Array.isArray(rawEmails) ? rawEmails : String(rawEmails).split(/[\n,;]+/))
     .map(e => e.trim())
     .filter(Boolean);
   const primaryEmail = emailList[0] || (isSolorio ? 'secretaria@consejocga.org' : 'presidencia@consejocga.org');
   const email = primaryEmail;
-  const whatsappUrl = member.social?.whatsapp || 'https://wa.me/525530831032';
+  const whatsappUrl = member.social?.whatsapp || 'https://wa.me/525545691548';
   const roleName = member.displayRole ? t(member.displayRole) : (member.role ? t(member.role) : (isSolorio ? 'Secretario Ejecutivo' : 'Consejero Presidente'));
 
   // ─── DATOS PERSONALIZADOS POR PERFIL ───
@@ -324,8 +324,11 @@ export default function PresidentBusinessCard({ memberId }) {
                       {t({ es: 'Línea Directa México', en: 'Mexico Direct Line' })}
                     </span>
                     <a
-                      href={`tel:${phoneMx.replace(/\s+/g, '')}`}
+                      href={`https://wa.me/${phoneMx.replace(/\D/g, '')}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       className="font-mono text-sm sm:text-base font-semibold text-[#282216] hover:text-[#4a5a22] transition-colors block mt-1 tracking-tight"
+                      title="WhatsApp México"
                     >
                       {phoneMx}
                     </a>
@@ -336,8 +339,11 @@ export default function PresidentBusinessCard({ memberId }) {
                       {t({ es: 'Línea Directa Canadá', en: 'Canada Direct Line' })}
                     </span>
                     <a
-                      href={`tel:${phoneCa.replace(/\s+/g, '')}`}
+                      href={`https://wa.me/${phoneCa.replace(/\D/g, '')}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       className="font-mono text-sm sm:text-base font-semibold text-[#282216] hover:text-[#4a5a22] transition-colors block mt-1 tracking-tight"
+                      title="WhatsApp Canadá"
                     >
                       {phoneCa}
                     </a>

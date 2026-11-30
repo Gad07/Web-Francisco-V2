@@ -83,10 +83,10 @@ const en = {
   },
 
   footer: {
-    futurePrefix: 'Knowledge, cooperation and ',
-    futureEmphasis: 'territorial action',
-    futureSuffix: ' for sustainable development.',
-    join: 'Contact',
+    futurePrefix: 'We connect capabilities, territories and ',
+    futureEmphasis: 'knowledge',
+    futureSuffix: ' for a sustainable future.',
+    join: 'EXPLORE OUR COOPERATION',
     about: 'Founded on February 4, 2020 in Mexico City. International body dedicated to strengthening environmental governance, promoting strategic cooperation and comprehensive solutions for sustainable development.',
     elConsejo: 'The Council',
     accion: 'Our Action',

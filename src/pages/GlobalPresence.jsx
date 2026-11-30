@@ -1,135 +1,176 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { PageHero } from '../components/PageHero.jsx';
 import FooterNav from '../components/FooterNav.jsx';
 import RealWorldMap from '../components/RealWorldMap.jsx';
 import { useI18n } from '../i18n/index.jsx';
+
 const SEDE_DETAILS = {
   mexico: {
-    address: { es: 'Ciudad de México (Núcleo Directivo & Sede Central)', en: 'Mexico City (Executive Core & Central HQ)' },
-    desc: {
-      es: 'México es el país de origen y sede institucional del CGA. Desde la Ciudad de México se articula la dirección estratégica, la coordinación de proyectos y la vinculación con actores públicos, académicos, sociales y productivos.',
-      en: 'Mexico is the country of origin and institutional headquarters of the CGA. From Mexico City, strategic direction, project coordination, and liaison with public, academic, social, and productive actors are articulated.',
+    subtitle: {
+      es: 'Coordinación Institucional y Acción Territorial',
+      en: 'Institutional Coordination and Territorial Action',
     },
-    miembros: [
+    desc: {
+      es: 'México constituye el centro de coordinación estratégica del Consejo Global Ambiental. Desde aquí articulamos iniciativas nacionales e internacionales de gobernanza ambiental, restauración ecológica, justicia ambiental y desarrollo sostenible, mediante la cooperación entre instituciones, comunidades, academia y sociedad civil.',
+      en: 'Mexico constitutes the strategic coordination center of the Global Environmental Council. From here we articulate national and international initiatives in environmental governance, ecological restoration, environmental justice and sustainable development, through cooperation among institutions, communities, academia and civil society.',
+    },
+    articulacion: [
       {
-        name: 'Sede Central & Dirección Institucional',
-        role: { es: 'Coordinación General y Gobernanza', en: 'General Coordination & Governance' },
-        focus: { es: 'Conducción estratégica, articulación territorial de proyectos y vinculación institucional (Ciudad de México)', en: 'Strategic direction, territorial project coordination and institutional liaison (Mexico City)' },
+        label: { es: 'Coordinación nacional:', en: 'National coordination:' },
+        text: {
+          es: 'Formulación de estrategias territoriales, propuestas de política pública y proyectos alineados con la Agenda 2030.',
+          en: 'Formulation of territorial strategies, public policy proposals and projects aligned with the 2030 Agenda.',
+        },
+      },
+      {
+        label: { es: 'Proyectos e iniciativas:', en: 'Projects and initiatives:' },
+        text: {
+          es: 'Restauración de ecosistemas, seguridad hídrica, conservación de biodiversidad, educación ambiental y sistemas agroalimentarios sostenibles.',
+          en: 'Ecosystem restoration, water security, biodiversity conservation, environmental education and sustainable agri-food systems.',
+        },
+      },
+      {
+        label: { es: 'Cooperación:', en: 'Cooperation:' },
+        text: {
+          es: 'Vinculación con instituciones públicas, universidades, organizaciones civiles y actores internacionales para fortalecer capacidades e impulsar iniciativas conjuntas.',
+          en: 'Linkage with public institutions, universities, civil society organizations and international actors to strengthen capacities and promote joint initiatives.',
+        },
       },
     ],
-    proyectos: {
-      es: 'Territorios que Alimentan y antecedentes territoriales en Xochimilco; agendas ambientales estatales, estrategias ESG y reinserción socioambiental en distintas fases de desarrollo.',
-      en: 'Territories that Nourish and territorial background in Xochimilco; state environmental agendas, ESG strategies and socio-environmental reinsertion in various development phases.',
-    },
-    alianzas: {
-      es: 'México por el Clima, KabPrison Project y Alas Metropolitanas',
-      en: 'Mexico for Climate, KabPrison Project and Alas Metropolitanas',
-    },
-    alianzasEmail: 'alianzas@consejoglobalambiental.com',
-    metric: '2020–2026',
-    metricLabel: { es: 'periodo de consolidación y gobernanza', en: 'consolidation & governance period' },
   },
   canada: {
-    address: { es: 'Toronto · Ottawa · Montreal', en: 'Toronto · Ottawa · Montreal' },
-    desc: {
-      es: 'La agenda de Council for Green Action — Canada concentra acciones de acercamiento, intercambio de experiencias y exploración de cooperación en conservación urbana, restauración ecológica, participación comunitaria y sostenibilidad territorial.',
-      en: 'The Council for Green Action — Canada agenda focuses on outreach, sharing experiences, and exploring cooperation in urban conservation, ecological restoration, community engagement, and territorial sustainability.',
+    subtitle: {
+      es: 'Cooperación Técnica y Restauración Ecológica',
+      en: 'Technical Cooperation and Ecological Restoration',
     },
-    miembros: [
+    desc: {
+      es: 'Canadá representa un espacio estratégico para el intercambio de conocimientos y experiencias en conservación de la biodiversidad, infraestructura verde y restauración urbana. El Consejo Global Ambiental promueve la colaboración técnica y el diálogo institucional para identificar soluciones sostenibles que puedan adaptarse a distintos contextos territoriales.',
+      en: 'Canada represents a strategic space for exchanging knowledge and experiences in biodiversity conservation, green infrastructure and urban restoration. The Global Environmental Council promotes technical collaboration and institutional dialogue to identify sustainable solutions adaptable to different territorial contexts.',
+    },
+    articulacion: [
       {
-        name: 'Council for Green Action — Canada',
-        role: { es: 'Coordinación y Enlace Bilateral', en: 'Coordination & Bilateral Liaison' },
-        focus: { es: 'Conservación urbana, restauración ecológica y vinculación México–Canadá', en: 'Urban conservation, ecological restoration & Mexico-Canada liaison' },
+        label: { es: 'Cooperación técnica:', en: 'Technical cooperation:' },
+        text: {
+          es: 'Intercambio de experiencias sobre restauración ecológica, arbolado urbano, conectividad ambiental y participación comunitaria.',
+          en: 'Exchange of experiences on ecological restoration, urban forestry, environmental connectivity and community participation.',
+        },
+      },
+      {
+        label: { es: 'Experiencia territorial:', en: 'Territorial experience:' },
+        text: {
+          es: 'Visitas técnicas y actividades de intercambio desarrolladas en Ontario y Quebec, orientadas al conocimiento de modelos de gestión ambiental.',
+          en: 'Technical visits and exchange activities carried out in Ontario and Quebec, focused on understanding environmental management models.',
+        },
+      },
+      {
+        label: { es: 'Vinculación internacional:', en: 'International linkage:' },
+        text: {
+          es: 'Acercamientos con organizaciones especializadas, instituciones académicas y representaciones diplomáticas para explorar iniciativas de cooperación México–Canadá.',
+          en: 'Outreach with specialized organizations, academic institutions and diplomatic representations to explore Mexico–Canada cooperation initiatives.',
+        },
       },
     ],
-    proyectos: {
-      es: 'Vinculación con iniciativas de conservación y participación comunitaria, y diálogo continuo en espacios de cooperación bilateral México–Canadá.',
-      en: 'Liaison with conservation and community engagement initiatives, and ongoing dialogue in Mexico-Canada bilateral cooperation spaces.',
-    },
-    alianzas: {
-      es: 'Exploración de sinergias institucionales y académicas',
-      en: 'Exploration of institutional and academic synergies',
-    },
-    alianzasEmail: 'partnerships@councilforgreenaction.com',
-    metric: 'Bilateral',
-    metricLabel: { es: 'agenda de vinculación bilateral activa', en: 'active bilateral liaison agenda' },
   },
   colombia: {
-    address: { es: 'Bogotá D.C. (Enlace Académico)', en: 'Bogota D.C. (Academic Liaison)' },
-    desc: {
-      es: 'La agenda de vinculación en Colombia se orienta al intercambio de conocimiento académico y a explorar colaboraciones en sostenibilidad, cambio climático, ciencia y gobernanza ambiental.',
-      en: 'The liaison agenda in Colombia is oriented towards academic knowledge exchange and exploring collaborations in sustainability, climate change, science, and environmental governance.',
+    subtitle: {
+      es: 'Cooperación Académica y Desarrollo Territorial',
+      en: 'Academic Cooperation and Territorial Development',
     },
-    miembros: [
+    desc: {
+      es: 'Colombia constituye un espacio prioritario para fortalecer el intercambio académico, la investigación aplicada y la cooperación regional en desarrollo sostenible. El Consejo Global Ambiental impulsa vínculos con instituciones educativas y actores territoriales para promover soluciones compartidas frente a los desafíos ambientales de América Latina.',
+      en: 'Colombia constitutes a priority space for strengthening academic exchange, applied research and regional cooperation in sustainable development. The Global Environmental Council fosters ties with educational institutions and territorial actors to promote shared solutions to environmental challenges in Latin America.',
+    },
+    articulacion: [
       {
-        name: 'Vinculación Académica & Científica',
-        role: { es: 'Coordinación de Intercambio', en: 'Exchange Coordination' },
-        focus: { es: 'Gobernanza ambiental, ciencia, cuencas y cambio climático (Bogotá D.C.)', en: 'Environmental governance, science, watersheds & climate change (Bogota D.C.)' },
+        label: { es: 'Cooperación académica:', en: 'Academic cooperation:' },
+        text: {
+          es: 'Vinculación con universidades e instituciones de educación superior para promover investigación, formación especializada e intercambio de conocimientos.',
+          en: 'Linkage with universities and higher education institutions to promote research, specialized training and knowledge exchange.',
+        },
+      },
+      {
+        label: { es: 'Iniciativas de colaboración:', en: 'Collaboration initiatives:' },
+        text: {
+          es: 'Desarrollo de agendas académicas y propuestas de cooperación en regeneración territorial, sostenibilidad e innovación ambiental.',
+          en: 'Development of academic agendas and cooperation proposals in territorial regeneration, sustainability and environmental innovation.',
+        },
+      },
+      {
+        label: { es: 'Proyección regional:', en: 'Regional projection:' },
+        text: {
+          es: 'Articulación de oportunidades de colaboración México–Colombia mediante encuentros académicos, misiones técnicas y espacios de diálogo interinstitucional.',
+          en: 'Articulation of Mexico–Colombia collaboration opportunities through academic gatherings, technical missions and inter-institutional dialogue spaces.',
+        },
       },
     ],
-    proyectos: {
-      es: 'Participación académica prevista en Bogotá en noviembre de 2026 (programada como evento futuro).',
-      en: 'Academic participation planned in Bogota in November 2026 (scheduled as future event).',
-    },
-    alianzas: {
-      es: 'Diálogo con actores académicos y ambientales',
-      en: 'Dialogue with academic and environmental stakeholders',
-    },
-    alianzasEmail: 'alianzas@consejoglobalambiental.com',
-    metric: 'Nov 2026',
-    metricLabel: { es: 'participación académica programada', en: 'scheduled academic participation' },
   },
   costarica: {
-    address: { es: 'San José (Proyección Regional)', en: 'San Jose (Regional Projection)' },
-    desc: {
-      es: 'Costa Rica forma parte de los países considerados en la proyección internacional del CGA. La información pública de esta sección se actualizará conforme se formalicen actividades, interlocuciones y mecanismos de cooperación.',
-      en: 'Costa Rica is part of the countries considered in the CGA international projection. Public information in this section will be updated as activities, dialogues, and cooperation mechanisms are formalized.',
+    subtitle: {
+      es: 'Vinculación Ambiental y Cooperación Regional',
+      en: 'Environmental Linkage and Regional Cooperation',
     },
-    miembros: [
+    desc: {
+      es: 'Costa Rica forma parte de los países contemplados en la proyección internacional del Consejo Global Ambiental por su relevancia en materia de conservación de la biodiversidad y desarrollo sostenible. Buscamos fortalecer espacios de intercambio técnico e institucional que favorezcan nuevas oportunidades de cooperación ambiental en Centroamérica.',
+      en: 'Costa Rica is part of the countries contemplated in the international projection of the Global Environmental Council due to its relevance in biodiversity conservation and sustainable development. We seek to strengthen technical and institutional exchange spaces that foster new environmental cooperation opportunities in Central America.',
+    },
+    articulacion: [
       {
-        name: 'Mesa de Articulación y Cooperación',
-        role: { es: 'Mecanismo de Enlace Regional', en: 'Regional Liaison Mechanism' },
-        focus: { es: 'Diálogo ambiental y exploración de mecanismos de cooperación (San José)', en: 'Environmental dialogue & cooperation mechanisms exploration (San Jose)' },
+        label: { es: 'Áreas prioritarias:', en: 'Priority areas:' },
+        text: {
+          es: 'Conservación de biodiversidad, restauración ecológica, educación ambiental y soluciones basadas en la naturaleza.',
+          en: 'Biodiversity conservation, ecological restoration, environmental education and nature-based solutions.',
+        },
+      },
+      {
+        label: { es: 'Proyección de iniciativas:', en: 'Initiative projection:' },
+        text: {
+          es: 'Identificación de oportunidades de colaboración técnica, académica y comunitaria en materia de sostenibilidad.',
+          en: 'Identification of technical, academic and community collaboration opportunities in sustainability.',
+        },
+      },
+      {
+        label: { es: 'Cooperación regional:', en: 'Regional cooperation:' },
+        text: {
+          es: 'Desarrollo de acercamientos institucionales para promover el intercambio de experiencias y la formulación de iniciativas conjuntas.',
+          en: 'Development of institutional outreach to promote the exchange of experiences and the formulation of joint initiatives.',
+        },
       },
     ],
-    proyectos: {
-      es: 'En fase de articulación institucional y diálogo ambiental.',
-      en: 'In phase of institutional coordination and environmental dialogue.',
-    },
-    alianzas: {
-      es: 'Mecanismos de cooperación en desarrollo',
-      en: 'Cooperation mechanisms in development',
-    },
-    alianzasEmail: 'alianzas@consejoglobalambiental.com',
-    metric: 'Fase I',
-    metricLabel: { es: 'articulación institucional y exploración', en: 'institutional coordination & exploration' },
   },
   espana: {
-    address: { es: 'Madrid (Enlace Europeo)', en: 'Madrid (European Liaison)' },
-    desc: {
-      es: 'España forma parte de la proyección internacional del CGA. La página reunirá información verificable sobre actividades, interlocución institucional y cooperación técnica que se desarrollen en el país.',
-      en: 'Spain is part of the CGA international projection. The page will gather verifiable information on activities, institutional dialogue, and technical cooperation developed in the country.',
+    subtitle: {
+      es: 'Vinculación Europea y Cooperación para la Sostenibilidad',
+      en: 'European Linkage and Cooperation for Sustainability',
     },
-    miembros: [
+    desc: {
+      es: 'España representa una oportunidad estratégica para ampliar la vinculación del Consejo Global Ambiental con instituciones y redes europeas dedicadas al desarrollo sostenible. Nuestra proyección busca facilitar el intercambio de conocimientos, la cooperación académica y la identificación de iniciativas ambientales de interés compartido.',
+      en: 'Spain represents a strategic opportunity to expand the linkage of the Global Environmental Council with European institutions and networks dedicated to sustainable development. Our projection seeks to facilitate knowledge exchange, academic cooperation and the identification of environmental initiatives of shared interest.',
+    },
+    articulacion: [
       {
-        name: 'Interlocución Institucional Europea',
-        role: { es: 'Enlace Multilateral', en: 'Multilateral Liaison' },
-        focus: { es: 'Redes ambientales iberoamericanas y cooperación técnica (Madrid)', en: 'Ibero-American environmental networks & technical cooperation (Madrid)' },
+        label: { es: 'Áreas de interés:', en: 'Areas of interest:' },
+        text: {
+          es: 'Gobernanza ambiental, cambio climático, restauración ecológica, economía circular y desarrollo territorial sostenible.',
+          en: 'Environmental governance, climate change, ecological restoration, circular economy and sustainable territorial development.',
+        },
+      },
+      {
+        label: { es: 'Proyección de cooperación:', en: 'Cooperation projection:' },
+        text: {
+          es: 'Exploración de oportunidades de colaboración con universidades, centros de investigación y organizaciones especializadas.',
+          en: 'Exploration of collaboration opportunities with universities, research centers and specialized organizations.',
+        },
+      },
+      {
+        label: { es: 'Vinculación internacional:', en: 'International linkage:' },
+        text: {
+          es: 'Identificación de espacios de cooperación México–España y de intercambio de buenas prácticas ambientales entre América y Europa.',
+          en: 'Identification of Mexico–Spain cooperation spaces and exchange of environmental best practices between the Americas and Europe.',
+        },
       },
     ],
-    proyectos: {
-      es: 'En fase de articulación institucional y cooperación técnica.',
-      en: 'In phase of institutional coordination and technical cooperation.',
-    },
-    alianzas: {
-      es: 'Interlocución con redes ambientales iberoamericanas',
-      en: 'Dialogue with Ibero-American environmental networks',
-    },
-    alianzasEmail: 'alianzas@consejoglobalambiental.com',
-    metric: 'Fase I',
-    metricLabel: { es: 'cooperación técnica e interlocución', en: 'technical cooperation & dialogue' },
   },
 };
 
@@ -153,7 +194,7 @@ export default function GlobalPresence() {
       num: '01',
       country: { es: 'México', en: 'Mexico' },
       city: { es: 'Ciudad de México', en: 'Mexico City' },
-      sedeType: { es: 'Sede Institucional & Dirección Global', en: 'Institutional HQ & Global Direction' },
+      sedeType: { es: 'Coordinación Institucional y Acción Territorial', en: 'Institutional Coordination and Territorial Action' },
       code: 'MX',
       lat: 23.6345,
       lon: -102.5528,
@@ -165,7 +206,7 @@ export default function GlobalPresence() {
       num: '02',
       country: { es: 'Canadá', en: 'Canada' },
       city: { es: 'Toronto / Ottawa / Montreal', en: 'Toronto / Ottawa / Montreal' },
-      sedeType: { es: 'Council for Green Action — Canada', en: 'Council for Green Action — Canada' },
+      sedeType: { es: 'Cooperación Técnica y Restauración Ecológica', en: 'Technical Cooperation and Ecological Restoration' },
       code: 'CA',
       lat: 56.1304,
       lon: -106.3468,
@@ -177,7 +218,7 @@ export default function GlobalPresence() {
       num: '03',
       country: { es: 'Colombia', en: 'Colombia' },
       city: { es: 'Bogotá D.C.', en: 'Bogota D.C.' },
-      sedeType: { es: 'Vinculación Académica & Cooperación Técnica', en: 'Academic Liaison & Technical Cooperation' },
+      sedeType: { es: 'Cooperación Académica y Desarrollo Territorial', en: 'Academic Cooperation and Territorial Development' },
       code: 'CO',
       lat: 4.5709,
       lon: -74.2973,
@@ -189,7 +230,7 @@ export default function GlobalPresence() {
       num: '04',
       country: { es: 'Costa Rica', en: 'Costa Rica' },
       city: { es: 'San José', en: 'San Jose' },
-      sedeType: { es: 'Proyección Internacional', en: 'International Projection' },
+      sedeType: { es: 'Vinculación Ambiental y Cooperación Regional', en: 'Environmental Linkage and Regional Cooperation' },
       code: 'CR',
       lat: 9.7489,
       lon: -83.7534,
@@ -201,7 +242,7 @@ export default function GlobalPresence() {
       num: '05',
       country: { es: 'España', en: 'Spain' },
       city: { es: 'Madrid', en: 'Madrid' },
-      sedeType: { es: 'Proyección Internacional', en: 'International Projection' },
+      sedeType: { es: 'Vinculación Europea y Cooperación para la Sostenibilidad', en: 'European Linkage and Cooperation for Sustainability' },
       code: 'ES',
       lat: 40.4637,
       lon: -3.7492,
@@ -212,35 +253,35 @@ export default function GlobalPresence() {
 
   const strategicPillars = [
     {
-      num: '01',
-      title: { es: 'Gobernanza de Sedes', en: 'Headquarters Governance' },
+      num: '01.',
+      title: { es: 'Gobernanza y Política Pública', en: 'Governance and Public Policy' },
       desc: {
-        es: 'Estructura colegiada interconectada donde cada sede responde a un mandato territorial específico y rinde cuentas públicas.',
-        en: 'Interconnected collegiate structure where each headquarters fulfills a specific territorial mandate with public accountability.',
+        es: 'Articulamos propuestas, diálogo institucional y agendas compartidas para fortalecer decisiones ambientales y territoriales.',
+        en: 'We articulate proposals, institutional dialogue and shared agendas to strengthen environmental and territorial decisions.',
       },
     },
     {
-      num: '02',
-      title: { es: 'Laboratorios & Peritajes', en: 'Forensic Laboratories' },
+      num: '02.',
+      title: { es: 'Cooperación Técnica y Académica', en: 'Technical and Academic Cooperation' },
       desc: {
-        es: 'Infraestructura técnica homologada en cada país para toma de muestras de agua, suelo, batimetría y cartografía satelital.',
-        en: 'Standardized technical infrastructure in each country for water, soil, bathymetry and satellite cartography sampling.',
+        es: 'Promovemos el intercambio de conocimiento, investigación y experiencias para desarrollar soluciones sostenibles.',
+        en: 'We promote the exchange of knowledge, research and experiences to develop sustainable solutions.',
       },
     },
     {
-      num: '03',
-      title: { es: 'Custodia Territorial Directa', en: 'Direct Territorial Stewardship' },
+      num: '03.',
+      title: { es: 'Acción y Desarrollo Territorial', en: 'Action and Territorial Development' },
       desc: {
-        es: 'Las sedes operan en contacto permanente con comunidades ejidales, asambleas agrarias y pueblos originarios locales.',
-        en: 'Headquarters operate in permanent contact with agrarian assemblies, communal landholders and local indigenous peoples.',
+        es: 'Impulsamos iniciativas de restauración, educación, justicia ambiental y participación comunitaria.',
+        en: 'We drive initiatives in restoration, education, environmental justice and community participation.',
       },
     },
     {
-      num: '04',
-      title: { es: 'Canales Oficiales de Enlace', en: 'Official Liaison Channels' },
+      num: '04.',
+      title: { es: 'Alianzas Internacionales', en: 'International Alliances' },
       desc: {
-        es: 'Atención directa a gobiernos, universidades, organismos multilaterales y empresas para convenios vinculantes.',
-        en: 'Direct engagement with governments, universities, multilateral bodies and enterprises for binding agreements.',
+        es: 'Conectamos instituciones y organizaciones para fortalecer capacidades y explorar proyectos de cooperación.',
+        en: 'We connect institutions and organizations to strengthen capacities and explore cooperation projects.',
       },
     },
   ];
@@ -250,11 +291,11 @@ export default function GlobalPresence() {
       <div>
         {/* ─── PAGE HERO EDITORIAL ─── */}
         <PageHero
-          titleWhite={{ es: 'Presencia global y', en: 'Global presence and' }}
-          titleGreen={{ es: 'cooperación territorial', en: 'territorial cooperation' }}
+          titleWhite={{ es: 'Presencia global,', en: 'Global presence,' }}
+          titleGreen={{ es: 'acción compartida.', en: 'shared action.' }}
           description={{
-            es: 'Con sede en México, el Consejo Global Ambiental conecta capacidades técnicas, experiencias comunitarias y espacios de diálogo en México, Canadá, Colombia, Costa Rica y España.',
-            en: 'Headquartered in Mexico, the Global Environmental Council connects technical capabilities, community experiences, and dialogue spaces across Mexico, Canada, Colombia, Costa Rica, and Spain.',
+            es: 'El Consejo Global Ambiental articula vínculos de cooperación en América y Europa para promover el intercambio de conocimientos, fortalecer capacidades institucionales e impulsar soluciones frente a los desafíos del desarrollo sostenible.',
+            en: 'The Global Environmental Council articulates cooperation ties across the Americas and Europe to promote knowledge exchange, strengthen institutional capacities and drive solutions to sustainable development challenges.',
           }}
           bgImage="https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?w=1600&h=900&fit=crop&auto=format"
         />
@@ -266,15 +307,12 @@ export default function GlobalPresence() {
           <div className="pb-8 border-b border-[#d8ceb6]/70 mb-10">
             <div className="space-y-3 text-center max-w-3xl mx-auto">
               <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl text-[#2d2618] font-light leading-[1.12]">
-                {t({ es: 'Cooperación entre territorios con', en: 'Territorial cooperation based on' })}{' '}
-                <span className="italic text-[#4a5a22] font-normal">
-                  {t({ es: 'base en acuerdos reales.', en: 'real agreements.' })}
-                </span>
+                {t({ es: 'Explora', en: 'Explore' })}
               </h2>
-              <p className="text-xs sm:text-sm text-[#635741] font-light leading-relaxed">
+              <p className="text-xs sm:text-sm md:text-base text-[#635741] font-light leading-relaxed">
                 {t({
-                  es: 'Cada país se presenta de acuerdo con la naturaleza real de sus actividades y acuerdos, sin equiparar una visita institucional con una representación formal. Selecciona un país en el mapa para consultar su ficha técnica y directiva.',
-                  en: 'Each country is presented according to the real nature of its activities and agreements, without equating an institutional visit with a formal representation. Select a country on the map to review its technical and executive profile.',
+                  es: 'Nuestra proyección internacional integra gobernanza ambiental, conservación de la biodiversidad, justicia ambiental, educación e investigación, mediante el diálogo y la colaboración entre instituciones, comunidades y organizaciones de distintos países.',
+                  en: 'Our international projection integrates environmental governance, biodiversity conservation, environmental justice, education and research, through dialogue and collaboration among institutions, communities and organizations across different countries.',
                 })}
               </p>
             </div>
@@ -308,7 +346,7 @@ export default function GlobalPresence() {
             </div>
           </div>
 
-          {/* ─── MAPA + PANEL DE SEDE (el mapa y el panel se animan en sincronía perfecta sin saltos) ─── */}
+          {/* ─── MAPA + PANEL DE SEDE ─── */}
           <div className="mb-20 flex flex-col lg:flex-row gap-6 items-stretch overflow-hidden">
             <motion.div
               layout
@@ -345,7 +383,7 @@ export default function GlobalPresence() {
                               {t(sede.country)}
                             </h3>
                             <p className="font-serif italic text-[#4a5a22] text-base sm:text-lg mt-1">
-                              {t(sede.sedeType)}
+                              {t(info.subtitle)}
                             </p>
                           </div>
                           <button
@@ -360,62 +398,38 @@ export default function GlobalPresence() {
                           </button>
                         </div>
 
-                        {/* Resumen institucional amplio y legible */}
+                        {/* Resumen institucional */}
                         <p className="text-sm text-[#554a37] font-light leading-relaxed">
                           {t(info.desc)}
                         </p>
 
-                        {/* Mecanismo de Articulación y Enlace Institucional */}
-                        {info.miembros && info.miembros.length > 0 && (
-                          <div className="pt-2 border-t border-[#d8ceb6]/60 space-y-2">
-                            <span className="font-serif italic text-xs text-[#4a5a22] block">
-                              {t({ es: 'Articulación y enlace institucional:', en: 'Institutional coordination & liaison:' })}
+                        {/* Articulación y vinculación institucional */}
+                        {info.articulacion && info.articulacion.length > 0 && (
+                          <div className="pt-3 border-t border-[#d8ceb6]/60 space-y-3">
+                            <span className="font-serif italic text-sm text-[#4a5a22] block font-medium">
+                              {t({ es: 'Articulación y vinculación institucional:', en: 'Institutional articulation and linkage:' })}
                             </span>
-                            <div className="space-y-2">
-                              {info.miembros.map((m, idx) => (
-                                <div key={idx} className="flex items-start gap-2.5 text-xs">
+                            <div className="space-y-2.5">
+                              {info.articulacion.map((item, idx) => (
+                                <div key={idx} className="flex items-start gap-2.5 text-xs text-[#554a37]">
                                   <span className="w-1.5 h-1.5 rounded-full bg-[#4a5a22] mt-1.5 shrink-0" />
-                                  <div className="leading-snug min-w-0">
-                                    <span className="font-medium text-[#2d2618] mr-1.5">{m.name}</span>
-                                    <span className="text-[#4a5a22] font-serif italic text-[11px] mr-1">({t(m.role)})</span>
-                                    <span className="text-[#6b6048] text-[11px] block font-light">
-                                      {t(m.focus)}
-                                    </span>
-                                  </div>
+                                  <p className="leading-relaxed">
+                                    <span className="font-semibold text-[#2d2618] mr-1.5">{t(item.label)}</span>
+                                    <span className="text-[#554a37] font-light">{t(item.text)}</span>
+                                  </p>
                                 </div>
                               ))}
                             </div>
                           </div>
                         )}
-
-                        {/* Proyectos y Alianzas */}
-                        <div className="space-y-2.5 pt-2 border-t border-[#d8ceb6]/60">
-                          <div className="flex items-start gap-2.5 text-xs text-[#554a37]">
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#4a5a22] mt-1.5 shrink-0" />
-                            <p className="leading-relaxed">
-                              <span className="font-serif italic text-[#4a5a22] mr-1.5">{t({ es: 'Proyectos:', en: 'Projects:' })}</span>
-                              <span className="text-[#2d2618] font-light">{t(info.proyectos)}</span>
-                            </p>
-                          </div>
-                          <div className="flex items-start gap-2.5 text-xs text-[#554a37]">
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#4a5a22] mt-1.5 shrink-0" />
-                            <p className="leading-relaxed">
-                              <span className="font-serif italic text-[#4a5a22] mr-1.5">{t({ es: 'Alianzas:', en: 'Alliances:' })}</span>
-                              <span className="text-[#2d2618] font-light">{t(info.alianzas)}</span>
-                              {info.alianzasEmail && (
-                                <span className="text-[#4a5a22] ml-1 font-normal">
-                                  &middot; {info.alianzasEmail}
-                                </span>
-                              )}
-                            </p>
-                          </div>
-                        </div>
                       </div>
 
-                      {/* Footer espacioso sin desbordes */}
+                      {/* Footer del panel */}
                       <div className="pt-4 mt-5 border-t border-[#d8ceb6] flex flex-wrap items-center justify-between gap-3">
                         <div className="min-w-0">
-                          <span className="text-[10px] text-[#7a6e58] block leading-tight">{t({ es: 'Contacto institucional', en: 'Institutional contact' })}</span>
+                          <span className="text-[10px] text-[#7a6e58] block leading-tight">
+                            {t({ es: 'Contacto institucional', en: 'Institutional contact' })}
+                          </span>
                           <a
                             href={`mailto:${sede.email}`}
                             className="text-xs text-[#4a5a22] hover:underline font-medium truncate block"
@@ -446,13 +460,13 @@ export default function GlobalPresence() {
             </AnimatePresence>
           </div>
 
-          {/* ─── PILARES DE ARTICULACIÓN Y COOPERACIÓN GLOBAL (01 AL 04) ─── */}
+          {/* ─── PILARES DE COOPERACIÓN Y ACCIÓN GLOBAL (01 AL 04) ─── */}
           <div className="pt-12 border-t border-[#d8ceb6]/70">
             <div className="text-center max-w-2xl mx-auto mb-10 space-y-2">
               <h3 className="font-serif text-2xl sm:text-3xl text-[#2d2618] font-light">
-                {t({ es: 'Pilares de articulación y', en: 'Pillars of articulation and' })}{' '}
+                {t({ es: 'Pilares de cooperación y', en: 'Pillars of cooperation and' })}{' '}
                 <span className="italic text-[#4a5a22] font-normal">
-                  {t({ es: 'cooperación global.', en: 'global cooperation.' })}
+                  {t({ es: 'acción global', en: 'global action' })}
                 </span>
               </h3>
             </div>
@@ -479,29 +493,29 @@ export default function GlobalPresence() {
             </div>
           </div>
 
-          {/* ─── CIERRE EDITORIAL + CTAS ─── */}
-          <div className="mt-20 pt-8 border-t border-[#d8ceb6]/70 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-            <h3 className="font-serif text-2xl sm:text-[28px] text-[#2d2618] font-light leading-snug max-w-md">
-              {t({ es: 'Vinculación institucional y', en: 'Institutional liaison and' })} <br />
-              <span className="italic text-[#4a5a22] font-normal">
-                {t({ es: 'atención directa en cada sede.', en: 'direct attention at every headquarters.' })}
-              </span>
+          {/* ─── CIERRE INSTITUCIONAL ─── */}
+          <div className="mt-20 pt-8 border-t border-[#d8ceb6]/70 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <h3 className="font-serif text-2xl sm:text-[28px] text-[#2d2618] font-light leading-snug max-w-xl">
+              {t({
+                es: 'Construimos alianzas que conectan territorios y generan oportunidades de cooperación.',
+                en: 'We build alliances that connect territories and generate cooperation opportunities.',
+              })}
             </h3>
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
               <Link
                 to="/contacto"
-                className="inline-flex items-center gap-2.5 bg-[#4a5a22] hover:bg-[#5a6b2a] text-[#f5efe3] rounded-full px-5 py-2.5 text-[10px] uppercase tracking-[0.14em] font-medium transition-all duration-300 cursor-pointer shadow-sm"
+                className="inline-flex items-center gap-2.5 bg-[#4a5a22] hover:bg-[#5a6b2a] text-[#f5efe3] rounded-full px-5 py-3 text-[11px] uppercase tracking-[0.14em] font-semibold transition-all duration-300 cursor-pointer shadow-sm"
               >
-                <span>{t({ es: 'Contactar a una sede', en: 'Contact a headquarters' })}</span>
+                <span>{t({ es: 'PROPONER COLABORACIÓN', en: 'PROPOSE COLLABORATION' })}</span>
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7-7 7M3 12h18" />
                 </svg>
               </Link>
               <Link
-                to="/gobernanza"
-                className="inline-flex items-center gap-2.5 border border-[#2d2618]/30 hover:border-[#4a5a22] text-[#2d2618] rounded-full px-5 py-2.5 text-[10px] uppercase tracking-[0.14em] font-medium transition-all duration-300 cursor-pointer"
+                to="/lineas-estrategicas"
+                className="inline-flex items-center gap-2.5 border border-[#2d2618]/30 hover:border-[#4a5a22] text-[#2d2618] rounded-full px-5 py-3 text-[11px] uppercase tracking-[0.14em] font-semibold transition-all duration-300 cursor-pointer"
               >
-                <span>{t({ es: 'Estatuto de gobierno', en: 'Governance bylaws' })}</span>
+                <span>{t({ es: 'CONOCER NUESTRA ACCIÓN', en: 'EXPLORE OUR ACTION' })}</span>
               </Link>
             </div>
           </div>

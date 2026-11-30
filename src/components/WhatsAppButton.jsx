@@ -64,7 +64,7 @@ const SOCIAL_ITEMS = [
   {
     id: 'whatsapp',
     name: 'WhatsApp',
-    url: 'https://wa.me/525530831032?text=Hola%2C%20me%20gustar%C3%ADa%20solicitar%20informaci%C3%B3n%20sobre%20el%20Consejo%20Global%20Ambiental.',
+    url: 'https://wa.me/525545691548?text=Hola%2C%20me%20gustar%C3%ADa%20solicitar%20informaci%C3%B3n%20sobre%20el%20Consejo%20Global%20Ambiental.',
     bg: 'linear-gradient(135deg, #25D366 0%, #1ea952 100%)',
     shadow: 'rgba(37, 211, 102, 0.48)',
     hoverWidth: 154,

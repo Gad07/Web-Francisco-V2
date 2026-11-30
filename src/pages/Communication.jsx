@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { PageHero } from '../components/PageHero.jsx';
 import FooterNav from '../components/FooterNav.jsx';
 import Reveal from '../components/Reveal.jsx';
@@ -7,7 +7,6 @@ import NewsCard from '../components/NewsCard.jsx';
 import ArticleReader from '../components/ArticleReader.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { useArticles } from '../context/ArticlesContext.jsx';
-import { motion } from 'framer-motion';
 
 export default function Communication() {
   const { t } = useI18n();
@@ -16,7 +15,7 @@ export default function Communication() {
   const navigate = useNavigate();
   const { articles } = useArticles();
 
-  const [activeFilter, setActiveFilter] = useState('all');
+  const [activeFilter, setActiveFilter] = useState('noticias');
   const [selectedArticleId, setSelectedArticleId] = useState(null);
 
   // Sincronizar artículo seleccionado con URL param o query param
@@ -39,20 +38,15 @@ export default function Communication() {
 
   const activeArticle = articles.find((a) => a.id === selectedArticleId);
   const featuredStory = articles[0] || null;
-  const catalogArticles = articles.length > 1 ? articles.slice(1) : articles;
 
   const filters = [
-    { id: 'all', label: { es: 'Todo', en: 'All' } },
     { id: 'noticias', label: { es: 'Noticias', en: 'News' } },
     { id: 'eventos', label: { es: 'Eventos', en: 'Events' } },
-    { id: 'opinion', label: { es: 'Opinión', en: 'Opinion' } },
-    { id: 'dialogos', label: { es: 'Diálogos', en: 'Dialogues' } },
     { id: 'publicaciones', label: { es: 'Publicaciones', en: 'Publications' } },
+    { id: 'opinion', label: { es: 'Opinión', en: 'Opinion' } },
   ];
 
-  const filtered = activeFilter === 'all'
-    ? catalogArticles
-    : articles.filter((a) => a.type === activeFilter);
+  const filtered = articles.filter((a) => a.type === activeFilter);
 
   const handleSelectArticle = (article) => {
     setSelectedArticleId(article.id);
@@ -89,22 +83,22 @@ export default function Communication() {
           />
         ) : (
           /* ══════════════════════════════════════════════════════════════════
-              VISTA B: CATÁLOGO PRINCIPAL DE COMUNICACIÓN Y PRENSA
+               VISTA B: CATÁLOGO PRINCIPAL DE COMUNICACIÓN Y PUBLICACIONES
               ══════════════════════════════════════════════════════════════════ */
           <>
             <PageHero
-              titleWhite={{ es: 'Comunicación, Medios &', en: 'Communication, Media &' }}
-              titleGreen={{ es: 'Publicaciones Oficiales', en: 'Official Publications' }}
+              titleWhite={{ es: 'Comunicación y', en: 'Communication and' }}
+              titleGreen={{ es: 'Publicaciones', en: 'Publications' }}
               description={{
-                es: 'Difusión científica de alto impacto, posicionamientos editoriales, comunicados oficiales, producción multimedia y la memoria viva del Consejo Global Ambiental.',
-                en: 'High-impact scientific dissemination, editorial essays, official press releases, multimedia productions and the living archive of the Global Environmental Council.',
+                es: 'Actualidad institucional, encuentros nacionales e internacionales, investigación científica y análisis especializado. Un espacio para compartir las acciones, el conocimiento y las perspectivas que impulsa el Consejo Global Ambiental en favor del desarrollo sostenible, la gobernanza y la justicia ambiental.',
+                en: 'Institutional news, national and international gatherings, scientific research and specialized analysis. A space to share the actions, knowledge and perspectives driven by the Global Environmental Council in favor of sustainable development, governance and environmental justice.',
               }}
               bgImage="https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1600&h=900&fit=crop&auto=format"
             />
 
             <main className="py-12 sm:py-16 px-6 sm:px-10 md:px-16 lg:px-20 max-w-7xl mx-auto space-y-16">
               {/* ARTÍCULO DE PORTADA / LEAD FEATURED STORY */}
-              {featuredStory && activeFilter === 'all' && (
+              {featuredStory && (
                 <Reveal>
                   <section className="relative rounded-3xl bg-[#eae4d2]/60 border border-[#d8ceb6] overflow-hidden shadow-sm hover:shadow-xl transition-all duration-500">
                     <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
@@ -137,7 +131,7 @@ export default function Communication() {
                           </p>
                         </div>
 
-                        <div className="pt-6 border-t border-[#d8ceb6]/60 flex items-center justify-between">
+                        <div className="pt-6 border-t border-[#d8ceb6]/60 flex items-center justify-between gap-4">
                           <div className="text-xs text-[#8a7e68]">
                             <span className="font-semibold text-[#2d2618] block">{featuredStory.author}</span>
                             <span>{t({ es: 'Publicación Oficial CGA', en: 'Official CGA Release' })}</span>
@@ -145,9 +139,9 @@ export default function Communication() {
 
                           <button
                             onClick={() => handleSelectArticle(featuredStory)}
-                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#4a5a22] hover:bg-[#384519] text-[#f5efe3] text-xs font-semibold uppercase tracking-wider transition-all shadow-sm"
+                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#4a5a22] hover:bg-[#384519] text-[#f5efe3] text-xs font-semibold uppercase tracking-wider transition-all shadow-sm shrink-0 cursor-pointer"
                           >
-                            <span>{t({ es: 'Leer Artículo Completo', en: 'Read Full Story' })}</span>
+                            <span>{t({ es: 'EXPLORAR CONTENIDO', en: 'EXPLORE CONTENT' })}</span>
                             <span>&rarr;</span>
                           </button>
                         </div>
@@ -157,10 +151,10 @@ export default function Communication() {
                 </Reveal>
               )}
 
-              {/* BARRA DE FILTROS CATEGORIALES (SIEMPRE VISIBLE) */}
+              {/* BARRA DE FILTROS CATEGORIALES (Noticias | Eventos | Publicaciones | Opinión) */}
               <section className="space-y-4 max-w-7xl mx-auto w-full">
-                <div className="max-w-4xl mx-auto w-full">
-                  <div className="grid grid-cols-3 sm:grid-cols-6 gap-1 sm:gap-1.5 p-1.5 rounded-2xl bg-[#eae4d2]/80 border border-[#d8ceb6] shadow-xs">
+                <div className="max-w-3xl mx-auto w-full">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 sm:gap-1.5 p-1.5 rounded-2xl bg-[#eae4d2]/80 border border-[#d8ceb6] shadow-xs">
                     {filters.map((f) => (
                       <button
                         key={f.id}
@@ -193,16 +187,13 @@ export default function Communication() {
                 </section>
               ) : (
                 <div className="text-center py-20 px-6 rounded-3xl bg-[#eae4d2]/60 border border-[#d8ceb6] max-w-2xl mx-auto space-y-4 my-8">
-                  <span className="text-[10px] uppercase font-bold tracking-widest text-[#4a5a22] block">
-                    {t({ es: 'Sala de Comunicación Oficial', en: 'Official Press Room' })}
-                  </span>
                   <h3 className="font-serif text-2xl sm:text-3xl text-[#2d2618] font-light">
-                    {t({ es: 'Próximamente Noticias y Comunicados', en: 'Upcoming News & Press Releases' })}
+                    {t({ es: 'Actualidad institucional', en: 'Institutional News & Updates' })}
                   </h3>
                   <p className="text-sm text-[#6b6048] font-light leading-relaxed">
                     {t({
-                      es: 'Actualmente no hay publicaciones en esta sección. Los pronunciamientos oficiales serán emitidos a través de este canal.',
-                      en: 'There are currently no publications in this section. Official releases will be published through this channel.',
+                      es: 'Este espacio reúne información sobre iniciativas, proyectos, actividades y resultados del Consejo Global Ambiental, así como sus comunicados oficiales.',
+                      en: 'This space gathers information on initiatives, projects, activities and results of the Global Environmental Council, as well as its official releases.',
                     })}
                   </p>
                 </div>

@@ -16,7 +16,7 @@ const es = {
   nav: {
     home: 'Inicio',
     consejo: 'El Consejo',
-    quienesSomos: 'Quiénes somos',
+    quienesSomos: 'Qué es el Consejo',
     gobiernoEstructura: 'Gobierno y estructura',
     alianzasInstitucionales: 'Alianzas institucionales',
     informesAnuales: 'Informes anuales',
@@ -81,10 +81,10 @@ const es = {
   },
 
   footer: {
-    futurePrefix: 'Conocimiento, cooperación y ',
-    futureEmphasis: 'acción territorial',
-    futureSuffix: ' para el desarrollo sostenible.',
-    join: 'Contacto',
+    futurePrefix: 'Conectamos capacidades, territorios y ',
+    futureEmphasis: 'conocimiento',
+    futureSuffix: ' para un futuro sostenible.',
+    join: 'EXPLORAR NUESTRA COOPERACIÓN',
     about: 'Fundado el 4 de febrero de 2020 en la Ciudad de México. Organismo internacional dedicado a fortalecer la gobernanza ambiental, impulsar la cooperación estratégica y promover soluciones integrales para el desarrollo sostenible.',
     elConsejo: 'El Consejo',
     accion: 'Nuestra acción',

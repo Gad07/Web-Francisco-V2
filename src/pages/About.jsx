@@ -11,55 +11,64 @@ export default function About() {
       num: '01',
       title: 'Excelencia y conocimiento científico',
       desc: 'Fundamentar nuestras decisiones e iniciativas en la evidencia científica, el conocimiento especializado y el intercambio de saberes para promover soluciones ambientales informadas y sostenibles.',
-      img: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1200&h=900&fit=crop&auto=format',
+      img: '/images/wess/semillas-nativas-conservacion.webp',
+      position: 'center 25%',
     },
     {
       num: '02',
       title: 'Reconocimiento de los saberes ancestrales y tradicionales',
       desc: 'Reconocer, respetar y valorar los conocimientos ancestrales de los pueblos indígenas y las comunidades locales, promoviendo el diálogo intercultural y su integración, con pleno respeto a sus derechos e identidad cultural, en la conservación de la biodiversidad y la gestión sostenible de los territorios.',
-      img: 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=1200&h=900&fit=crop&auto=format',
+      img: '/images/wess/identidad-comunidad-territorio.webp',
+      position: 'center 35%',
     },
     {
       num: '03',
       title: 'Integridad y responsabilidad institucional',
       desc: 'Actuar con ética, independencia, transparencia y rendición de cuentas, garantizando una gestión responsable y congruente con nuestros compromisos institucionales.',
-      img: 'https://images.unsplash.com/photo-1456324504439-367cee3b3c32?w=1200&h=900&fit=crop&auto=format',
+      img: '/politica-gobierno.jpg',
+      position: 'center 22%',
     },
     {
       num: '04',
       title: 'Cooperación y gobernanza participativa',
       desc: 'Impulsar la colaboración entre gobiernos, organismos internacionales, academia, sector privado y sociedad civil, garantizando la participación efectiva de las comunidades en la identificación de prioridades, la toma de decisiones y el desarrollo de iniciativas que incidan en sus territorios.',
-      img: 'https://images.unsplash.com/photo-1577985051167-0d49eec21977?w=1200&h=900&fit=crop&auto=format',
+      img: '/agenda-2030-linea.jpg',
+      position: 'center 35%',
     },
     {
       num: '05',
       title: 'Equidad y justicia ambiental',
       desc: 'Promover el respeto a los derechos humanos, la igualdad de oportunidades y la participación de las comunidades, favoreciendo una distribución justa de los beneficios y responsabilidades ambientales.',
-      img: 'https://images.unsplash.com/photo-1592417817098-8f3d6ef2c6e1?w=1200&h=900&fit=crop&auto=format',
+      img: '/images/segunda-revision/cempa_2.jpg',
+      position: 'center 40%',
     },
     {
       num: '06',
       title: 'Sostenibilidad y pertinencia territorial',
       desc: 'Promover soluciones integrales que reconozcan la diversidad ambiental, social y cultural de los territorios, fortaleciendo sus capacidades de adaptación, conservación y desarrollo.',
-      img: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1200&h=900&fit=crop&auto=format',
+      img: '/images/wess/milpa-chinampera.webp',
+      position: 'center 35%',
     },
     {
       num: '07',
       title: 'Responsabilidad intergeneracional',
       desc: 'Orientar nuestras acciones hacia la protección del patrimonio natural y el bienestar de las generaciones presentes y futuras, reconociendo la sostenibilidad como una responsabilidad compartida.',
-      img: 'https://images.unsplash.com/photo-1521295121783-8a321d551ad2?w=1200&h=900&fit=crop&auto=format',
+      img: '/images/wess/educacion-para-la-sostenibilidad.webp',
+      position: 'center 35%',
     },
     {
       num: '08',
       title: 'Efectividad e impacto sostenible',
       desc: 'Transformar el conocimiento, la cooperación y los compromisos institucionales en acciones concretas, con objetivos definidos, resultados medibles y beneficios duraderos.',
-      img: 'https://images.unsplash.com/photo-1497435334941-8c899ee9e8e9?w=1200&h=900&fit=crop&auto=format',
+      img: '/images/segunda-revision/pex_ms_1.jpg',
+      position: 'center 50%',
     },
     {
       num: '09',
       title: 'Respeto a la vida y al patrimonio natural',
       desc: 'Reconocer el valor intrínseco de la biodiversidad, los ecosistemas y el bienestar animal, promoviendo su protección desde una perspectiva integral que vincule la salud ambiental y el bienestar humano.',
-      img: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=1200&h=900&fit=crop&auto=format',
+      img: '/images/segunda-revision/pex_080815_030.jpg',
+      position: 'center 55%',
     },
   ];
 
@@ -103,18 +112,18 @@ export default function About() {
       <PageHero
         titleWhite="Conocimiento, cooperación y"
         titleGreen="acción territorial"
-        bgImage="https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=1600&h=900&fit=crop"
+        bgImage="/images/segunda-revision/pex_080815_030.jpg"
       />
 
       {/* =================================================================
-          1.1 QUIÉNES SOMOS
+          1.1 QUÉ ES EL CONSEJO
           ================================================================= */}
       <section className="py-24 sm:py-32 px-6 sm:px-12 md:px-20 max-w-7xl mx-auto w-full">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
           {/* Columna Izquierda: Mensaje Editorial Oficial */}
           <div className="lg:col-span-7 space-y-6">
             <h2 className="font-serif text-3xl sm:text-4xl lg:text-[44px] font-light text-[#2d2618] leading-[1.15]">
-              Quiénes somos en el{' '}
+              Qué es el{' '}
               <span className="italic text-[#4a5a22] font-normal">
                 Consejo Global Ambiental.
               </span>
@@ -145,11 +154,12 @@ export default function About() {
           <div className="lg:col-span-5">
             <div className="relative rounded-3xl overflow-hidden border border-[#d8ceb6] shadow-[0_16px_50px_rgba(45,38,24,0.1)] h-[440px] sm:h-[500px]">
               <img
-                src="https://images.unsplash.com/photo-1448375240586-882707db888b?w=1200&h=900&fit=crop"
-                alt="Bosque nativo y conservación territorial"
+                src="/images/wess/identidad-comunidad-territorio.webp"
+                alt="Acción territorial y vinculación comunitaria en suelo de conservación"
                 className="absolute inset-0 w-full h-full object-cover"
+                style={{ objectPosition: 'center 35%' }}
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
               <div className="absolute bottom-6 left-6 right-6 text-white text-xs font-light">
                 <span className="font-semibold block uppercase tracking-widest text-[#d8eb96] text-[10px] mb-1">
                   Acción Territorial
@@ -224,6 +234,7 @@ export default function About() {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.5, ease: 'easeOut' }}
               className="absolute inset-0 w-full h-full object-cover"
+              style={{ objectPosition: principles[activePrinciple].position || 'center 35%' }}
             />
           </AnimatePresence>
 

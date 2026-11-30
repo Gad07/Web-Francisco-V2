@@ -254,10 +254,13 @@ export default function Governance() {
                             {t({ es: 'México', en: 'Mexico' })}
                           </div>
                           <a
-                            href={`tel:${(presidentMember.social?.phoneMx || '+52 55 3083 1032').replace(/\s+/g, '')}`}
+                            href={`https://wa.me/${(presidentMember.social?.phoneMx || '+52 55 4569 1548').replace(/\D/g, '')}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
                             className="font-mono text-[11px] sm:text-xs font-semibold text-[#2d2618] hover:text-[#4a5a22] transition-colors block mt-0.5 tracking-tight"
+                            title="WhatsApp México"
                           >
-                            {presidentMember.social?.phoneMx || '+52 55 3083 1032'}
+                            {presidentMember.social?.phoneMx || '+52 55 4569 1548'}
                           </a>
                         </div>
 
@@ -266,10 +269,13 @@ export default function Governance() {
                             {t({ es: 'Canadá', en: 'Canada' })}
                           </div>
                           <a
-                            href={`tel:${(presidentMember.social?.phoneCa || '+1 437 290 8820').replace(/\s+/g, '')}`}
+                            href={`https://wa.me/${(presidentMember.social?.phoneCa || '+1 437 616 6028').replace(/\D/g, '')}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
                             className="font-mono text-[11px] sm:text-xs font-semibold text-[#2d2618] hover:text-[#4a5a22] transition-colors block mt-0.5 tracking-tight"
+                            title="WhatsApp Canadá"
                           >
-                            {presidentMember.social?.phoneCa || '+1 437 290 8820'}
+                            {presidentMember.social?.phoneCa || '+1 437 616 6028'}
                           </a>
                         </div>
                       </div>
@@ -293,7 +299,7 @@ export default function Governance() {
                           href={
                             presidentMember.social?.whatsapp?.startsWith('http')
                               ? presidentMember.social.whatsapp
-                              : `https://wa.me/${(presidentMember.social?.whatsapp || presidentMember.social?.phoneMx || '525530831032').replace(/\D/g, '')}`
+                              : `https://wa.me/${(presidentMember.social?.whatsapp || presidentMember.social?.phoneMx || '525545691548').replace(/\D/g, '')}`
                           }
                           target="_blank"
                           rel="noopener noreferrer"
@@ -408,16 +414,6 @@ export default function Governance() {
                     </div>
 
                     <div className="pt-5 border-t border-[#e5dfd3] flex flex-wrap items-center justify-end gap-3">
-                      <Link
-                        to="/luis-garcia"
-                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#4a5a22]/10 hover:bg-[#4a5a22]/20 text-[#3a4a18] text-xs font-semibold tracking-wide transition-all border border-[#4a5a22]/20 hover:border-[#4a5a22]/40"
-                      >
-                        <svg className="w-4 h-4 fill-none stroke-current stroke-2" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2" />
-                        </svg>
-                        <span>{t({ es: 'Ficha & Business Card', en: 'Profile & Business Card' })}</span>
-                      </Link>
-
                       {presidentMember.social?.email && (
                         <a
                           href={`mailto:${presidentMember.social.email}`}
@@ -829,18 +825,6 @@ export default function Governance() {
 
                     {/* Canales Directos de Contacto */}
                     <div className="flex flex-wrap items-center gap-2">
-                      {(selectedMember.id === 'francisco-solorio' || selectedMember.id === 'luis-garcia') && (
-                        <Link
-                          to={selectedMember.id === 'francisco-solorio' ? '/francisco-solorio' : '/luis-garcia'}
-                          className="px-3 py-1.5 rounded-lg bg-[#4a5a22]/10 hover:bg-[#4a5a22]/20 text-[#3a4a18] text-xs font-semibold flex items-center gap-1.5 transition-all border border-[#4a5a22]/20"
-                        >
-                          <svg className="w-3.5 h-3.5 fill-none stroke-current stroke-2" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2" />
-                          </svg>
-                          <span>{t({ es: 'Business Card', en: 'Business Card' })}</span>
-                        </Link>
-                      )}
-
                       {selectedMember.social?.whatsapp && (
                         <a
                           href={

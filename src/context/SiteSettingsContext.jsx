@@ -159,6 +159,24 @@ export function sanitizeAllianceItem(item) {
   return item;
 }
 
+export function sanitizeGovernanceMembers(list) {
+  if (!Array.isArray(list)) return DEFAULT_GOVERNANCE_MEMBERS;
+  return list.map((member) => {
+    if (!member || !member.social) return member;
+    const social = { ...member.social };
+    if (typeof social.phoneMx === 'string' && social.phoneMx.replace(/\D/g, '').includes('5530831032')) {
+      social.phoneMx = '+52 55 4569 1548';
+    }
+    if (typeof social.phoneCa === 'string' && social.phoneCa.replace(/\D/g, '').includes('4372908820')) {
+      social.phoneCa = '+1 437 616 6028';
+    }
+    if (typeof social.whatsapp === 'string' && social.whatsapp.replace(/\D/g, '').includes('5530831032')) {
+      social.whatsapp = 'https://wa.me/525545691548';
+    }
+    return { ...member, social };
+  });
+}
+
 export function sanitizeAlliancesList(list) {
   if (!Array.isArray(list)) return [];
   return list.map(sanitizeAllianceItem);
@@ -292,7 +310,7 @@ export function SiteSettingsProvider({ children }) {
       if (stored) {
         const parsed = JSON.parse(stored);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed;
+          return sanitizeGovernanceMembers(parsed);
         }
       }
       return INITIAL_POPUPS_LIST;
@@ -363,7 +381,7 @@ export function SiteSettingsProvider({ children }) {
       if (stored) {
         const parsed = JSON.parse(stored);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed;
+          return sanitizeGovernanceMembers(parsed);
         }
       }
       return DEFAULT_ALLIANCES_LIST;
@@ -378,7 +396,7 @@ export function SiteSettingsProvider({ children }) {
       if (stored) {
         const parsed = JSON.parse(stored);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed;
+          return sanitizeGovernanceMembers(parsed);
         }
       }
       return DEFAULT_GOVERNANCE_MEMBERS;
@@ -402,7 +420,7 @@ export function SiteSettingsProvider({ children }) {
         try { localStorage.setItem(ALLIANCES_STORAGE_KEY, JSON.stringify(dbData.alliances)); } catch {}
       }
       if (Array.isArray(dbData.governanceMembers)) {
-        setGovernanceMembers(dbData.governanceMembers);
+        setGovernanceMembers(sanitizeGovernanceMembers(dbData.governanceMembers));
         try { localStorage.setItem(GOVERNANCE_STORAGE_KEY, JSON.stringify(dbData.governanceMembers)); } catch {}
       }
       if (Array.isArray(dbData.popups)) {
