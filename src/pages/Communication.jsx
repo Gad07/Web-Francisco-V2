@@ -44,6 +44,7 @@ export default function Communication() {
     { id: 'eventos', label: { es: 'Eventos', en: 'Events' } },
     { id: 'publicaciones', label: { es: 'Publicaciones', en: 'Publications' } },
     { id: 'opinion', label: { es: 'Opinión', en: 'Opinion' } },
+    { id: 'dialogos', label: { es: 'Diálogos', en: 'Dialogues' } },
   ];
 
   const filtered = articles.filter((a) => a.type === activeFilter);
@@ -115,15 +116,15 @@ export default function Communication() {
                       <div className="lg:col-span-5 p-8 sm:p-10 lg:p-12 flex flex-col justify-between space-y-6">
                         <div className="space-y-4">
                           <span className="text-[10px] uppercase tracking-widest font-semibold text-[#4a5a22]">
-                            {featuredStory.category?.es || featuredStory.category}
+                            {t(featuredStory.category)}
                           </span>
 
                           <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl text-[#4a5a22] font-light leading-[1.18] tracking-tight">
-                            {featuredStory.title?.es || featuredStory.title}
+                            {t(featuredStory.title)}
                           </h2>
 
                           <p className="text-[#6b6048] font-light text-sm sm:text-base leading-relaxed">
-                            {featuredStory.summary?.es || featuredStory.summary}
+                            {t(featuredStory.summary || featuredStory.excerpt)}
                           </p>
 
                           <p className="text-xs font-sans text-[#8a7e68] font-medium tracking-wide">
@@ -154,7 +155,7 @@ export default function Communication() {
               {/* BARRA DE FILTROS CATEGORIALES (Noticias | Eventos | Publicaciones | Opinión) */}
               <section className="space-y-4 max-w-7xl mx-auto w-full">
                 <div className="max-w-3xl mx-auto w-full">
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 sm:gap-1.5 p-1.5 rounded-2xl bg-[#eae4d2]/80 border border-[#d8ceb6] shadow-xs">
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-1 sm:gap-1.5 p-1.5 rounded-2xl bg-[#eae4d2]/80 border border-[#d8ceb6] shadow-xs">
                     {filters.map((f) => (
                       <button
                         key={f.id}

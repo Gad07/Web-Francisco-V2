@@ -9,6 +9,7 @@ import ArticleBlockBuilder from '../components/ArticleBlockBuilder.jsx';
 import { normalizeArticleBlocks, createBlock } from '../utils/articleBlocks.js';
 import { getUnifiedAcademicCalendar, parseDateToISO } from '../utils/calendarSync.js';
 import { formatDriveUrl } from '../utils/imageUtils.js';
+import { loginAdminDb, verifyTotpAdminDb, verifyAdminSessionDb, logoutAdminDb } from '../utils/api.js';
 import {
   Lock,
   User,
@@ -247,26 +248,37 @@ export default function Admin() {
     resetGovernanceToDefaults,
   } = useSiteSettings();
 
-  // Estado de autenticación
+  // Estado de autenticación (verificado con token real en sesión)
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
     const isAuth = sessionStorage.getItem(AUTH_STORAGE_KEY) === 'true';
-    if (isAuth) {
-      try {
-        if (!localStorage.getItem('cga_admin_token')) {
-          localStorage.setItem('cga_admin_token', 'cga_sec_8f902ba14d87e024cb57e911df');
-        }
-        if (!sessionStorage.getItem('cga_admin_token')) {
-          sessionStorage.setItem('cga_admin_token', 'cga_sec_8f902ba14d87e024cb57e911df');
-        }
-      } catch {}
-    }
-    return isAuth;
+    const hasToken = Boolean(localStorage.getItem('cga_admin_token') || sessionStorage.getItem('cga_admin_token'));
+    return isAuth && hasToken;
   });
 
-  // Credenciales del formulario de login
+  // Credenciales del formulario de login & 2FA Google Authenticator
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [loginStep, setLoginStep] = useState('credentials'); // 'credentials' | 'verify_totp' | 'setup_totp'
+  const [totpCode, setTotpCode] = useState('');
+  const [totpChallenge, setTotpChallenge] = useState(null); // { adminId, challengeToken, secret, otpauthUri }
+  const [loginLoading, setLoginLoading] = useState(false);
   const [loginError, setLoginError] = useState('');
+
+  // Verificar token activo contra el servidor al montar
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    let active = true;
+    verifyAdminSessionDb().then((res) => {
+      if (active && res && !res.offline && !res.valid) {
+        sessionStorage.removeItem(AUTH_STORAGE_KEY);
+        localStorage.removeItem('cga_admin_token');
+        sessionStorage.removeItem('cga_admin_token');
+        setIsAuthenticated(false);
+      }
+    });
+    return () => { active = false; };
+  }, [isAuthenticated]);
 
   // ─── NAVEGACIÓN PRINCIPAL DEL ADMIN ───
   // Módulos: 'capacitaciones' | 'comunicaciones' | 'popups'
@@ -419,30 +431,129 @@ export default function Admin() {
 
   const showToast = (msg, type = 'success') => {
     setNotification({ msg, type });
-    setTimeout(() => setNotification(null), 3500);
+    setTimeout(() => setNotification(null), 4000);
   };
 
-  // Manejador de inicio de sesión directo (Sin contraseña)
-  const handleLogin = (e) => {
-    if (e) e.preventDefault();
-    sessionStorage.setItem(AUTH_STORAGE_KEY, 'true');
+  const getLocalizedVal = (val) => {
+    if (!val) return '';
+    if (typeof val === 'object') return val.es || val.en || '';
+    return String(val);
+  };
+
+  const notifySaveResult = async (promiseOrResult, successMsg) => {
     try {
-      localStorage.setItem('cga_admin_token', 'cga_sec_8f902ba14d87e024cb57e911df');
-      sessionStorage.setItem('cga_admin_token', 'cga_sec_8f902ba14d87e024cb57e911df');
-    } catch {}
-    setIsAuthenticated(true);
-    setLoginError('');
-    showToast('Acceso concedido al panel de administración');
+      const res = await promiseOrResult;
+      if (res && res.ok === false) {
+        showToast(`Error al guardar en servidor: ${res.error || 'Verifica tu conexión'}`, 'error');
+        return false;
+      }
+      showToast(successMsg, 'success');
+      return true;
+    } catch {
+      showToast(successMsg, 'success');
+      return true;
+    }
   };
 
+  // Manejador de inicio de sesión seguro (Correo + Contraseña + Google Authenticator 2FA)
+  const handleLogin = async (e) => {
+    if (e) e.preventDefault();
+    setLoginError('');
 
-  const handleLogout = () => {
+    if (loginStep === 'credentials') {
+      if (!loginEmail.trim() || !loginPassword) {
+        setLoginError('Ingresa tu correo electrónico y contraseña.');
+        return;
+      }
+      setLoginLoading(true);
+      const res = await loginAdminDb(loginEmail.trim(), loginPassword);
+      setLoginLoading(false);
+
+      if (res.offline && import.meta.env?.DEV) {
+        // Fallback exclusivo para desarrollo local sin PHP activo
+        if (
+          (loginEmail.trim().toLowerCase() === 'admin@consejocga.org' ||
+            loginEmail.trim().toLowerCase() === 'admin@consejoparaelambienteglobal.org' ||
+            loginEmail.trim().toLowerCase() === 'admin') &&
+          loginPassword === 'admin2026!'
+        ) {
+          sessionStorage.setItem(AUTH_STORAGE_KEY, 'true');
+          localStorage.setItem('cga_admin_token', 'dev_local_session');
+          sessionStorage.setItem('cga_admin_token', 'dev_local_session');
+          setIsAuthenticated(true);
+          showToast('Acceso local concedido (Modo DEV sin PHP)');
+          return;
+        }
+        setLoginError('Credenciales inválidas (Modo DEV local).');
+        return;
+      }
+
+      if (!res.success) {
+        setLoginError(res.error || 'Correo o contraseña incorrectos.');
+        return;
+      }
+
+      if (res.requiresTotp) {
+        setTotpChallenge({
+          adminId: res.adminId,
+          challengeToken: res.challengeToken,
+          secret: res.secret || '',
+          otpauthUri: res.otpauthUri || '',
+        });
+        setTotpCode('');
+        setLoginStep(res.step === 'setup_totp' ? 'setup_totp' : 'verify_totp');
+        return;
+      }
+
+      if (res.token) {
+        sessionStorage.setItem(AUTH_STORAGE_KEY, 'true');
+        setIsAuthenticated(true);
+        showToast('Acceso concedido al panel de administración');
+      }
+      return;
+    }
+
+    // Paso 2: Verificación de código Google Authenticator (6 dígitos)
+    const cleanCode = totpCode.replace(/\D/g, '');
+    if (cleanCode.length !== 6) {
+      setLoginError('Ingresa el código de 6 dígitos de Google Authenticator.');
+      return;
+    }
+    setLoginLoading(true);
+    const verifyRes = await verifyTotpAdminDb(
+      totpChallenge?.adminId,
+      totpChallenge?.challengeToken,
+      cleanCode
+    );
+    setLoginLoading(false);
+
+    if (!verifyRes.success) {
+      setLoginError(verifyRes.error || 'Código de Google Authenticator incorrecto.');
+      return;
+    }
+
+    sessionStorage.setItem(AUTH_STORAGE_KEY, 'true');
+    setIsAuthenticated(true);
+    setLoginStep('credentials');
+    setTotpCode('');
+    setTotpChallenge(null);
+    setLoginPassword('');
+    showToast('Autenticación 2FA verificada. Bienvenido.');
+  };
+
+  const handleLogout = async () => {
+    await logoutAdminDb();
     sessionStorage.removeItem(AUTH_STORAGE_KEY);
     try {
       localStorage.removeItem('cga_admin_token');
       sessionStorage.removeItem('cga_admin_token');
+      localStorage.removeItem('cga_admin_user');
     } catch {}
     setIsAuthenticated(false);
+    setLoginStep('credentials');
+    setTotpCode('');
+    setTotpChallenge(null);
+    setLoginPassword('');
     setEditingArticle(null);
   };
 
@@ -516,10 +627,12 @@ export default function Admin() {
     }
   };
 
-  const handleSaveArticleForm = (e) => {
+  const handleSaveArticleForm = async (e) => {
     if (e) e.preventDefault();
-    if (!editingArticle.id || !editingArticle.title.es) {
-      alert('Por favor especifica un identificador y el título en español');
+    const titleEs = typeof editingArticle?.title === 'object' ? editingArticle.title?.es : editingArticle?.title;
+    const titleEn = typeof editingArticle?.title === 'object' ? editingArticle.title?.en : '';
+    if (!editingArticle?.id || (!titleEs?.trim() && !titleEn?.trim())) {
+      alert('Por favor especifica un identificador y al menos el título en español o inglés.');
       return;
     }
     const toSave = {
@@ -528,10 +641,11 @@ export default function Admin() {
         ? editingArticle.blocks
         : normalizeArticleBlocks(editingArticle),
     };
-    saveArticle(toSave);
-    showToast('Artículo guardado exitosamente');
-    setEditingArticle(null);
-    setAdminModule('comunicaciones');
+    const ok = await notifySaveResult(saveArticle(toSave), 'Artículo guardado exitosamente');
+    if (ok) {
+      setEditingArticle(null);
+      setAdminModule('comunicaciones');
+    }
   };
 
   const handleAddParagraph = () => {
@@ -589,22 +703,24 @@ export default function Admin() {
     setEditingDiploma(newDip);
   };
 
-  const handleSaveDiploma = (diploma) => {
+  const handleSaveDiploma = async (diploma) => {
     if (!diploma) return;
-    updateTrainingData((prev) => {
-      const idx = prev.diplomados.findIndex((d) => d.id === diploma.id);
-      let nextList;
-      if (idx >= 0) {
-        nextList = [...prev.diplomados];
-        nextList[idx] = diploma;
-      } else {
-        nextList = [diploma, ...prev.diplomados];
-      }
-      return { ...prev, diplomados: nextList };
-    });
+    await notifySaveResult(
+      updateTrainingData((prev) => {
+        const idx = prev.diplomados.findIndex((d) => d.id === diploma.id);
+        let nextList;
+        if (idx >= 0) {
+          nextList = [...prev.diplomados];
+          nextList[idx] = diploma;
+        } else {
+          nextList = [diploma, ...prev.diplomados];
+        }
+        return { ...prev, diplomados: nextList };
+      }),
+      'Diplomado guardado correctamente'
+    );
     setSelectedDiplomaId(diploma.id);
     setEditingDiploma(JSON.parse(JSON.stringify(diploma)));
-    showToast('Diplomado guardado correctamente');
   };
 
   const handleDeleteDiploma = (id) => {
@@ -640,22 +756,24 @@ export default function Admin() {
     setEditingCourse(newCourse);
   };
 
-  const handleSaveCourse = (course) => {
+  const handleSaveCourse = async (course) => {
     if (!course) return;
-    updateTrainingData((prev) => {
-      const idx = prev.cursos.findIndex((c) => c.id === course.id);
-      let nextList;
-      if (idx >= 0) {
-        nextList = [...prev.cursos];
-        nextList[idx] = course;
-      } else {
-        nextList = [course, ...prev.cursos];
-      }
-      return { ...prev, cursos: nextList };
-    });
+    await notifySaveResult(
+      updateTrainingData((prev) => {
+        const idx = prev.cursos.findIndex((c) => c.id === course.id);
+        let nextList;
+        if (idx >= 0) {
+          nextList = [...prev.cursos];
+          nextList[idx] = course;
+        } else {
+          nextList = [course, ...prev.cursos];
+        }
+        return { ...prev, cursos: nextList };
+      }),
+      'Curso / Taller guardado correctamente'
+    );
     setSelectedCourseId(course.id);
     setEditingCourse(JSON.parse(JSON.stringify(course)));
-    showToast('Curso / Taller guardado correctamente');
   };
 
   const handleDeleteCourse = (id) => {
@@ -691,22 +809,24 @@ export default function Admin() {
     setEditingWebinar(newWeb);
   };
 
-  const handleSaveWebinar = (webinar) => {
+  const handleSaveWebinar = async (webinar) => {
     if (!webinar) return;
-    updateTrainingData((prev) => {
-      const idx = prev.webinars.findIndex((w) => w.id === webinar.id);
-      let nextList;
-      if (idx >= 0) {
-        nextList = [...prev.webinars];
-        nextList[idx] = webinar;
-      } else {
-        nextList = [webinar, ...prev.webinars];
-      }
-      return { ...prev, webinars: nextList };
-    });
+    await notifySaveResult(
+      updateTrainingData((prev) => {
+        const idx = prev.webinars.findIndex((w) => w.id === webinar.id);
+        let nextList;
+        if (idx >= 0) {
+          nextList = [...prev.webinars];
+          nextList[idx] = webinar;
+        } else {
+          nextList = [webinar, ...prev.webinars];
+        }
+        return { ...prev, webinars: nextList };
+      }),
+      'Conferencia guardada correctamente'
+    );
     setSelectedWebinarId(webinar.id);
     setEditingWebinar(JSON.parse(JSON.stringify(webinar)));
-    showToast('Conferencia guardada correctamente');
   };
 
   const handleDeleteWebinar = (id) => {
@@ -742,22 +862,24 @@ export default function Admin() {
     setEditingSpecialist(newSpec);
   };
 
-  const handleSaveSpecialist = (spec) => {
+  const handleSaveSpecialist = async (spec) => {
     if (!spec) return;
-    updateTrainingData((prev) => {
-      const idx = prev.especialistas.findIndex((s) => s.id === spec.id);
-      let nextList;
-      if (idx >= 0) {
-        nextList = [...prev.especialistas];
-        nextList[idx] = spec;
-      } else {
-        nextList = [spec, ...prev.especialistas];
-      }
-      return { ...prev, especialistas: nextList };
-    });
+    await notifySaveResult(
+      updateTrainingData((prev) => {
+        const idx = prev.especialistas.findIndex((s) => s.id === spec.id);
+        let nextList;
+        if (idx >= 0) {
+          nextList = [...prev.especialistas];
+          nextList[idx] = spec;
+        } else {
+          nextList = [spec, ...prev.especialistas];
+        }
+        return { ...prev, especialistas: nextList };
+      }),
+      'Especialista guardado correctamente'
+    );
     setSelectedSpecialistId(spec.id);
     setEditingSpecialist(JSON.parse(JSON.stringify(spec)));
-    showToast('Especialista guardado correctamente');
   };
 
   const handleDeleteSpecialist = (id) => {
@@ -976,37 +1098,50 @@ export default function Admin() {
     setEditingPopup(JSON.parse(JSON.stringify(p)));
   };
 
-  const handleStartCreatePopup = () => {
+  const handleStartCreatePopup = async () => {
     const newId = `popup-${Date.now()}`;
     const newPop = {
-      ...INITIAL_EMPTY_POPUP,
+      ...JSON.parse(JSON.stringify(INITIAL_EMPTY_POPUP)),
       id: newId,
       name: `Nuevo Pop-up #${popups.length + 1}`,
-      title: 'Convocatoria o Aviso Institucional',
-      subtitle: 'Consejo Global Ambiental',
-      message: 'Detalla aquí la información importante, enlaces relevantes o fechas límite de la convocatoria.',
+      title: {
+        es: 'Convocatoria o Aviso Institucional',
+        en: 'Institutional Call or Notice',
+      },
+      subtitle: {
+        es: 'Consejo Global Ambiental',
+        en: 'Global Environmental Council',
+      },
+      message: {
+        es: 'Detalla aquí la información importante, enlaces relevantes o fechas límite de la convocatoria.',
+        en: 'Detail the key information, relevant links, or deadlines for this call here.',
+      },
     };
-    savePopup(newPop);
     setSelectedPopupId(newId);
-    setEditingPopup(newPop);
-    showToast('Nuevo pop-up creado y listo para editar');
+    setEditingPopup(JSON.parse(JSON.stringify(newPop)));
+    await notifySaveResult(savePopup(newPop), 'Nuevo pop-up creado y listo para editar');
   };
 
-  const handleSavePopupForm = (e) => {
+  const handleSavePopupForm = async (e) => {
     if (e) e.preventDefault();
     if (!editingPopup) return;
-    if (!editingPopup.name?.trim() || !editingPopup.title?.trim()) {
+    const titleText = getLocalizedVal(editingPopup.title).trim();
+    if (!editingPopup.name?.trim() || !titleText) {
       alert('Por favor especifica un nombre interno y el título principal del pop-up.');
       return;
     }
-    savePopup(editingPopup);
-    showToast(`Pop-up "${editingPopup.name}" guardado exitosamente`);
+    const ok = await notifySaveResult(
+      savePopup(editingPopup),
+      `Pop-up "${editingPopup.name}" guardado exitosamente`
+    );
+    if (ok) {
+      setSelectedPopupId(editingPopup.id);
+    }
   };
 
-  const handleDeletePopup = (id, name) => {
+  const handleDeletePopup = async (id, name) => {
     if (window.confirm(`¿Confirmas la eliminación del pop-up "${name || id}"?`)) {
-      deletePopup(id);
-      showToast('Pop-up eliminado');
+      await notifySaveResult(deletePopup(id), 'Pop-up eliminado');
       const remaining = popups.filter((p) => p.id !== id);
       if (remaining.length > 0) {
         setSelectedPopupId(remaining[0].id);
@@ -1018,7 +1153,7 @@ export default function Admin() {
     }
   };
 
-  const handleDuplicatePopup = (id) => {
+  const handleDuplicatePopup = async (id) => {
     const orig = popups.find((p) => p.id === id) || editingPopup;
     if (!orig) return;
     const dupId = `popup-${Date.now()}`;
@@ -1028,14 +1163,18 @@ export default function Admin() {
       name: `[Copia] ${orig.name}`,
       enabled: false,
     };
-    savePopup(duplicated);
     setSelectedPopupId(dupId);
-    setEditingPopup(duplicated);
-    showToast('Pop-up duplicado (creado en estado inactivo)');
+    setEditingPopup(JSON.parse(JSON.stringify(duplicated)));
+    await notifySaveResult(savePopup(duplicated), 'Pop-up duplicado (creado en estado inactivo)');
   };
 
-  const handleTogglePopup = (popupItem) => {
+  const handleTogglePopup = async (popupItem) => {
     const nextState = !popupItem.enabled;
+    const res = await togglePopupStatus(popupItem.id, nextState);
+    if (res && res.ok === false) {
+      showToast(`Error al actualizar estado: ${res.error || 'Verifica conexión'}`, 'error');
+      return;
+    }
     if (nextState) {
       const existingSameRoute = popups.find(
         (p) => p.id !== popupItem.id && p.enabled && p.targetRoute === popupItem.targetRoute
@@ -1051,20 +1190,14 @@ export default function Admin() {
     } else {
       showToast(`Pop-up "${popupItem.name}" desactivado`);
     }
-    togglePopupStatus(popupItem.id);
     if (editingPopup?.id === popupItem.id) {
       setEditingPopup((prev) => (prev ? { ...prev, enabled: nextState } : null));
     }
   };
 
-  const handleResetPopups = () => {
-    if (window.confirm('¿Deseas restablecer los pop-ups a los 4 modelos de ejemplo iniciales?')) {
-      resetPopupsToDefaults();
-      showToast('Pop-ups restablecidos a la configuración predeterminada');
-      if (popups.length > 0) {
-        setSelectedPopupId(popups[0].id);
-        setEditingPopup(JSON.parse(JSON.stringify(popups[0])));
-      }
+  const handleResetPopups = async () => {
+    if (window.confirm('¿Deseas restablecer los pop-ups a los valores iniciales?')) {
+      await notifySaveResult(resetPopupsToDefaults(), 'Pop-ups restablecidos a la configuración predeterminada');
     }
   };
 
@@ -1075,7 +1208,9 @@ export default function Admin() {
     if (popupSearch.trim()) {
       const q = popupSearch.toLowerCase();
       const matchName = (p.name || '').toLowerCase().includes(q);
-      const matchTitle = (p.title || '').toLowerCase().includes(q);
+      const titleEs = typeof p.title === 'object' ? (p.title?.es || '') : (p.title || '');
+      const titleEn = typeof p.title === 'object' ? (p.title?.en || '') : '';
+      const matchTitle = titleEs.toLowerCase().includes(q) || titleEn.toLowerCase().includes(q);
       const matchRoute = (p.targetRoute || '').toLowerCase().includes(q);
       return matchName || matchTitle || matchRoute;
     }
@@ -1101,17 +1236,16 @@ export default function Admin() {
     setEditingAlliance(newAll);
   };
 
-  const handleSaveAllianceForm = (e) => {
+  const handleSaveAllianceForm = async (e) => {
     if (e) e.preventDefault();
     if (!editingAlliance) return;
     if (!editingAlliance.logo?.trim()) {
       alert('Por favor especifica la URL del logotipo.');
       return;
     }
-    saveAlliance(editingAlliance);
+    await notifySaveResult(saveAlliance(editingAlliance), 'Logotipo de aliado guardado exitosamente');
     setSelectedAllianceId(editingAlliance.id);
     setEditingAlliance(JSON.parse(JSON.stringify(editingAlliance)));
-    showToast('Logotipo de aliado guardado exitosamente');
   };
 
   const handleDeleteAllianceItem = (id) => {
@@ -1153,17 +1287,19 @@ export default function Admin() {
     setEditingGovMember(newGov);
   };
 
-  const handleSaveGovMemberForm = (e) => {
+  const handleSaveGovMemberForm = async (e) => {
     if (e) e.preventDefault();
     if (!editingGovMember) return;
     if (!editingGovMember.name?.trim()) {
       alert('Por favor especifica el nombre del miembro de gobernanza.');
       return;
     }
-    saveGovernanceMember(editingGovMember);
+    await notifySaveResult(
+      saveGovernanceMember(editingGovMember),
+      `Miembro "${editingGovMember.name}" guardado exitosamente`
+    );
     setSelectedGovMemberId(editingGovMember.id);
     setEditingGovMember(JSON.parse(JSON.stringify(editingGovMember)));
-    showToast(`Miembro "${editingGovMember.name}" guardado exitosamente`);
   };
 
   const handleDeleteGovMemberItem = (id, name) => {
@@ -1223,37 +1359,134 @@ export default function Admin() {
               </div>
             )}
 
-            <div className="space-y-1.5">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#4a5a22]">
-                Usuario / Correo Institucional
-              </label>
-              <div className="relative flex items-center">
-                <span className="absolute left-4 text-[#7a6e58]">
-                  <User className="w-4 h-4" />
-                </span>
-                <input
-                  type="text"
-                  required
-                  value={loginEmail}
-                  onChange={(e) => setLoginEmail(e.target.value)}
-                  placeholder="admin@consejoparaelambienteglobal.org"
-                  className="w-full pl-11 pr-4 py-3 rounded-xl bg-white border border-[#d8ceb6] text-sm text-[#2d2618] placeholder-[#a89e88] focus:outline-none focus:border-[#4a5a22] transition-colors shadow-xs"
-                />
-              </div>
-            </div>
+            {loginStep === 'credentials' ? (
+              <>
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#4a5a22]">
+                    Correo Institucional
+                  </label>
+                  <div className="relative flex items-center">
+                    <span className="absolute left-4 text-[#7a6e58]">
+                      <Mail className="w-4 h-4" />
+                    </span>
+                    <input
+                      type="text"
+                      required
+                      autoComplete="username"
+                      value={loginEmail}
+                      onChange={(e) => setLoginEmail(e.target.value)}
+                      placeholder="admin@consejocga.org"
+                      className="w-full pl-11 pr-4 py-3 rounded-xl bg-white border border-[#d8ceb6] text-sm text-[#2d2618] placeholder-[#a89e88] focus:outline-none focus:border-[#4a5a22] transition-colors shadow-xs"
+                    />
+                  </div>
+                </div>
 
-            <button
-              type="submit"
-              className="w-full py-3.5 rounded-xl bg-[#4a5a22] hover:bg-[#384519] text-[#f5efe3] font-bold text-xs uppercase tracking-widest transition-all shadow-md active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <span>Acceder al Panel de Control</span>
-              <span>&rarr;</span>
-            </button>
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#4a5a22]">
+                    Contraseña
+                  </label>
+                  <div className="relative flex items-center">
+                    <span className="absolute left-4 text-[#7a6e58]">
+                      <Lock className="w-4 h-4" />
+                    </span>
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      required
+                      autoComplete="current-password"
+                      value={loginPassword}
+                      onChange={(e) => setLoginPassword(e.target.value)}
+                      placeholder="••••••••••••"
+                      className="w-full pl-11 pr-11 py-3 rounded-xl bg-white border border-[#d8ceb6] text-sm text-[#2d2618] placeholder-[#a89e88] focus:outline-none focus:border-[#4a5a22] transition-colors shadow-xs"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3.5 text-[#7a6e58] hover:text-[#2d2618] p-1 cursor-pointer"
+                      tabIndex={-1}
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={loginLoading}
+                  className="w-full py-3.5 rounded-xl bg-[#4a5a22] hover:bg-[#384519] disabled:opacity-60 text-[#f5efe3] font-bold text-xs uppercase tracking-widest transition-all shadow-md active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <span>{loginLoading ? 'Verificando...' : 'Continuar a Google Authenticator'}</span>
+                  <span>&rarr;</span>
+                </button>
+              </>
+            ) : (
+              <>
+                {loginStep === 'setup_totp' && totpChallenge?.otpauthUri && (
+                  <div className="p-4 rounded-2xl bg-white border border-[#d8ceb6] space-y-3 text-center">
+                    <p className="text-xs font-bold uppercase tracking-wider text-[#4a5a22]">
+                      Configuración Inicial de Google Authenticator
+                    </p>
+                    <p className="text-[11px] text-[#6b6048] leading-relaxed">
+                      Escanea este código QR con tu app <strong>Google Authenticator</strong> o ingresa la clave secreta manualmente:
+                    </p>
+                    <div className="flex justify-center py-1">
+                      <img
+                        src={`https://api.qrserver.com/v1/create-qr-code/?size=168x168&data=${encodeURIComponent(totpChallenge.otpauthUri)}`}
+                        alt="QR Google Authenticator"
+                        className="w-42 h-42 rounded-xl border border-[#d8ceb6] p-1.5 bg-white"
+                      />
+                    </div>
+                    <div className="p-2.5 rounded-xl bg-[#f5efe3] border border-[#d8ceb6] text-[11px] font-mono text-[#2d2618] break-all select-all">
+                      {totpChallenge.secret}
+                    </div>
+                  </div>
+                )}
+
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#4a5a22] text-center">
+                    Código de Google Authenticator (6 dígitos)
+                  </label>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    maxLength={6}
+                    required
+                    autoFocus
+                    value={totpCode}
+                    onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    placeholder="000000"
+                    className="w-full px-4 py-3.5 rounded-xl bg-white border border-[#d8ceb6] text-center font-mono text-2xl tracking-[0.4em] text-[#2d2618] placeholder-[#c5baa2] focus:outline-none focus:border-[#4a5a22] transition-colors shadow-xs"
+                  />
+                </div>
+
+                <div className="flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLoginStep('credentials');
+                      setTotpCode('');
+                      setTotpChallenge(null);
+                      setLoginError('');
+                    }}
+                    className="px-4 py-3.5 rounded-xl bg-white hover:bg-[#f5efe3] border border-[#d8ceb6] text-xs font-semibold text-[#6b6048] cursor-pointer"
+                  >
+                    &larr; Volver
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={loginLoading || totpCode.length !== 6}
+                    className="flex-1 py-3.5 rounded-xl bg-[#4a5a22] hover:bg-[#384519] disabled:opacity-60 text-[#f5efe3] font-bold text-xs uppercase tracking-widest transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <span>{loginLoading ? 'Validando...' : 'Verificar y Acceder'}</span>
+                  </button>
+                </div>
+              </>
+            )}
           </form>
 
           <div className="pt-2 border-t border-[#d8ceb6]/80 text-center space-y-1 text-[11px] text-[#7a6e58]">
-            <p className="font-semibold text-[#4a5a22]">Acceso Administrativo Directo</p>
-            <p>Ingreso simplificado con credenciales institucionales seguras.</p>
+            <p className="font-semibold text-[#4a5a22]">Seguridad Institucional 2FA</p>
+            <p>Protegido con contraseña cifrada y Google Authenticator (TOTP).</p>
           </div>
 
 
@@ -1283,9 +1516,19 @@ export default function Admin() {
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            className="fixed top-6 right-6 z-50 px-5 py-3 rounded-2xl bg-[#4a5a22] text-[#f5efe3] font-semibold text-xs shadow-2xl border border-[#d8ceb6] flex items-center gap-2"
+            className={`fixed top-6 right-6 z-50 px-5 py-3 rounded-2xl font-semibold text-xs shadow-2xl border flex items-center gap-2 ${
+              notification.type === 'error'
+                ? 'bg-red-700 text-white border-red-900'
+                : notification.type === 'info'
+                ? 'bg-[#205466] text-white border-[#173c4a]'
+                : 'bg-[#4a5a22] text-[#f5efe3] border-[#d8ceb6]'
+            }`}
           >
-            <Check className="w-4 h-4 stroke-[2.5]" />
+            {notification.type === 'error' ? (
+              <AlertCircle className="w-4 h-4 stroke-[2.2]" />
+            ) : (
+              <Check className="w-4 h-4 stroke-[2.5]" />
+            )}
             <span>{notification.msg}</span>
           </motion.div>
         )}
@@ -1626,18 +1869,40 @@ export default function Admin() {
 
                         <div className="space-y-1.5">
                           <label className="block text-xs font-bold uppercase tracking-wider text-[#4a5a22]">
-                            Categoría (Texto limpio sin cápsula)
+                            Categoría (Español)
                           </label>
                           <input
                             type="text"
-                            value={editingArticle.category?.es || ''}
+                            value={typeof editingArticle.category === 'object' ? (editingArticle.category?.es || '') : (editingArticle.category || '')}
                             onChange={(e) =>
                               setEditingArticle({
                                 ...editingArticle,
-                                category: { ...editingArticle.category, es: e.target.value },
+                                category: typeof editingArticle.category === 'object'
+                                  ? { ...editingArticle.category, es: e.target.value }
+                                  : { es: e.target.value, en: '' },
                               })
                             }
                             placeholder="Ej. Comunicado Oficial · Ginebra / CDMX"
+                            className="w-full px-4 py-3 rounded-xl bg-white border border-[#d8ceb6] text-sm text-[#2d2618] focus:outline-none focus:border-[#4a5a22] shadow-xs"
+                          />
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <label className="block text-xs font-bold uppercase tracking-wider text-[#6b6048]">
+                            Categoría en Inglés (English Category)
+                          </label>
+                          <input
+                            type="text"
+                            value={typeof editingArticle.category === 'object' ? (editingArticle.category?.en || '') : ''}
+                            onChange={(e) =>
+                              setEditingArticle({
+                                ...editingArticle,
+                                category: typeof editingArticle.category === 'object'
+                                  ? { ...editingArticle.category, en: e.target.value }
+                                  : { es: editingArticle.category || '', en: e.target.value },
+                              })
+                            }
+                            placeholder="e.g. Official Press Release · Geneva / CDMX"
                             className="w-full px-4 py-3 rounded-xl bg-white border border-[#d8ceb6] text-sm text-[#2d2618] focus:outline-none focus:border-[#4a5a22] shadow-xs"
                           />
                         </div>
@@ -1664,17 +1929,55 @@ export default function Admin() {
                           </div>
                         </div>
 
-                        <div className="sm:col-span-2 space-y-1.5">
+                        <div className="space-y-1.5">
+                          <label className="block text-xs font-bold uppercase tracking-wider text-[#4a5a22]">
+                            Cargo del Autor (ES / EN)
+                          </label>
+                          <div className="grid grid-cols-2 gap-2">
+                            <input
+                              type="text"
+                              value={typeof editingArticle.authorRole === 'object' ? (editingArticle.authorRole?.es || '') : (editingArticle.authorRole || '')}
+                              onChange={(e) =>
+                                setEditingArticle({
+                                  ...editingArticle,
+                                  authorRole: typeof editingArticle.authorRole === 'object'
+                                    ? { ...editingArticle.authorRole, es: e.target.value }
+                                    : { es: e.target.value, en: '' },
+                                })
+                              }
+                              placeholder="Cargo (Español)"
+                              className="px-3.5 py-3 rounded-xl bg-white border border-[#d8ceb6] text-sm text-[#2d2618] focus:outline-none focus:border-[#4a5a22] shadow-xs"
+                            />
+                            <input
+                              type="text"
+                              value={typeof editingArticle.authorRole === 'object' ? (editingArticle.authorRole?.en || '') : ''}
+                              onChange={(e) =>
+                                setEditingArticle({
+                                  ...editingArticle,
+                                  authorRole: typeof editingArticle.authorRole === 'object'
+                                    ? { ...editingArticle.authorRole, en: e.target.value }
+                                    : { es: editingArticle.authorRole || '', en: e.target.value },
+                                })
+                              }
+                              placeholder="Role (English)"
+                              className="px-3.5 py-3 rounded-xl bg-white border border-[#d8ceb6] text-sm text-[#2d2618] focus:outline-none focus:border-[#4a5a22] shadow-xs"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="space-y-1.5">
                           <label className="block text-xs font-bold uppercase tracking-wider text-[#4a5a22]">
                             Resumen / Lead Institucional (Español)
                           </label>
                           <textarea
                             rows="3"
-                            value={editingArticle.summary?.es || ''}
+                            value={typeof editingArticle.summary === 'object' ? (editingArticle.summary?.es || '') : (editingArticle.summary || '')}
                             onChange={(e) =>
                               setEditingArticle({
                                 ...editingArticle,
-                                summary: { ...editingArticle.summary, es: e.target.value },
+                                summary: typeof editingArticle.summary === 'object'
+                                  ? { ...editingArticle.summary, es: e.target.value }
+                                  : { es: e.target.value, en: '' },
                               })
                             }
                             placeholder="Breve introducción destacada del artículo..."
@@ -1682,17 +1985,63 @@ export default function Admin() {
                           />
                         </div>
 
-                        <div className="sm:col-span-2 space-y-1.5">
-                          <label className="block text-xs font-bold uppercase tracking-wider text-[#4a5a22]">
-                            URL de Fotografía Principal
+                        <div className="space-y-1.5">
+                          <label className="block text-xs font-bold uppercase tracking-wider text-[#6b6048]">
+                            Resumen en Inglés (English Summary / Lead)
                           </label>
-                          <input
-                            type="url"
-                            value={editingArticle.image || ''}
-                            onChange={(e) => setEditingArticle({ ...editingArticle, image: e.target.value })}
-                            placeholder="https://images.unsplash.com/..."
+                          <textarea
+                            rows="3"
+                            value={typeof editingArticle.summary === 'object' ? (editingArticle.summary?.en || '') : ''}
+                            onChange={(e) =>
+                              setEditingArticle({
+                                ...editingArticle,
+                                summary: typeof editingArticle.summary === 'object'
+                                  ? { ...editingArticle.summary, en: e.target.value }
+                                  : { es: editingArticle.summary || '', en: e.target.value },
+                              })
+                            }
+                            placeholder="Brief institutional lead or summary in English..."
                             className="w-full px-4 py-3 rounded-xl bg-white border border-[#d8ceb6] text-sm text-[#2d2618] focus:outline-none focus:border-[#4a5a22] shadow-xs"
                           />
+                        </div>
+
+                        <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                          <div className="space-y-1.5">
+                            <label className="block text-xs font-bold uppercase tracking-wider text-[#4a5a22]">
+                              URL de Fotografía Principal
+                            </label>
+                            <input
+                              type="url"
+                              value={editingArticle.image || ''}
+                              onChange={(e) => setEditingArticle({ ...editingArticle, image: e.target.value })}
+                              placeholder="https://images.unsplash.com/..."
+                              className="w-full px-4 py-3 rounded-xl bg-white border border-[#d8ceb6] text-sm text-[#2d2618] focus:outline-none focus:border-[#4a5a22] shadow-xs"
+                            />
+                          </div>
+                          <div className="space-y-1.5">
+                            <label className="block text-xs font-bold uppercase tracking-wider text-[#6b6048]">
+                              Enlace Externo / DOI (Opcional)
+                            </label>
+                            <input
+                              type="text"
+                              value={editingArticle.externalUrl || ''}
+                              onChange={(e) => setEditingArticle({ ...editingArticle, externalUrl: e.target.value })}
+                              placeholder="https://doi.org/..."
+                              className="w-full px-4 py-3 rounded-xl bg-white border border-[#d8ceb6] text-sm text-[#2d2618] focus:outline-none focus:border-[#4a5a22] shadow-xs"
+                            />
+                          </div>
+                          <div className="space-y-1.5">
+                            <label className="block text-xs font-bold uppercase tracking-wider text-[#6b6048]">
+                              Revista / Fuente (Opcional)
+                            </label>
+                            <input
+                              type="text"
+                              value={editingArticle.journal || ''}
+                              onChange={(e) => setEditingArticle({ ...editingArticle, journal: e.target.value })}
+                              placeholder="Ej. The Southwestern Naturalist"
+                              className="w-full px-4 py-3 rounded-xl bg-white border border-[#d8ceb6] text-sm text-[#2d2618] focus:outline-none focus:border-[#4a5a22] shadow-xs"
+                            />
+                          </div>
                         </div>
 
                         {/* SELECTOR VISUAL DE PLANTILLA DEL DETALLE / LECTURA COMPLETA (4 DISEÑOS) */}
@@ -2106,6 +2455,9 @@ export default function Admin() {
                             setEditingArticle({ ...editingArticle, blocks: newBlocks })
                           }
                           defaultTemplate={editingArticle.detailLayout || 'classic'}
+                          onTemplateChange={(tpl) =>
+                            setEditingArticle((prev) => (prev ? { ...prev, detailLayout: tpl } : prev))
+                          }
                         />
 
                         {/* BOTONES INFERIORES DEL PASO 2 */}
@@ -2190,7 +2542,14 @@ export default function Admin() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#d8ceb6]/60 text-[#2d2618]">
-                      {filteredArticles.map((art) => (
+                      {filteredArticles.map((art) => {
+                        const titleDisplay = getLocalizedVal(art.title) || 'Sin título';
+                        const catDisplay = getLocalizedVal(art.category) || art.type;
+                        const hasEn = Boolean(
+                          (typeof art.title === 'object' && art.title?.en?.trim()) ||
+                          (typeof art.summary === 'object' && art.summary?.en?.trim())
+                        );
+                        return (
                         <tr key={art.id} className="hover:bg-white/40 transition-colors">
                           <td className="py-4 px-6">
                             <div className="flex items-center gap-3">
@@ -2200,11 +2559,22 @@ export default function Admin() {
                                 className="w-12 h-12 rounded-xl object-cover border border-[#d8ceb6] shrink-0 shadow-xs"
                               />
                               <div className="max-w-md space-y-0.5">
-                                <span className="text-[10px] uppercase font-bold text-[#4a5a22] block">
-                                  {art.category?.es || art.category}
-                                </span>
+                                <div className="flex items-center gap-2">
+                                  <span className="text-[10px] uppercase font-bold text-[#4a5a22]">
+                                    {catDisplay}
+                                  </span>
+                                  <span
+                                    className={`px-1.5 py-0.2 rounded text-[9px] font-mono font-bold uppercase ${
+                                      hasEn
+                                        ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                                        : 'bg-amber-100 text-amber-800 border border-amber-200'
+                                    }`}
+                                  >
+                                    {hasEn ? 'ES+EN' : 'Solo ES'}
+                                  </span>
+                                </div>
                                 <span className="font-serif text-sm text-[#2d2618] font-medium line-clamp-1 block">
-                                  {art.title?.es || art.title}
+                                  {titleDisplay}
                                 </span>
                               </div>
                             </div>
@@ -2275,7 +2645,8 @@ export default function Admin() {
                             </div>
                           </td>
                         </tr>
-                      ))}
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
@@ -2334,7 +2705,17 @@ export default function Admin() {
             </div>
 
             {/* SUB-TEMA: OFERTA ACADÉMICA */}
-            {trainingSubTab === 'oferta' && (
+            {trainingSubTab === 'oferta' && (() => {
+              const statsList = trainingData.stats && trainingData.stats.length > 0
+                ? trainingData.stats
+                : [
+                    { value: '1,450+', label: { es: 'Líderes formados en 18 países', en: 'Graduates across 18 countries' } },
+                    { value: '94%', label: { es: 'Impacto directo en políticas territoriales', en: 'Direct impact on territorial policies' } },
+                    { value: '35+', label: { es: 'Catedráticos y científicos internacionales', en: 'International professors & scientists' } },
+                    { value: '100%', label: { es: 'Acreditación con validez institucional CGA', en: 'CGA institutional accreditation' } },
+                  ];
+
+              return (
               <div className="space-y-6">
                 <div className="p-6 rounded-3xl bg-[#eae4d2]/85 border border-[#d8ceb6] space-y-4">
                   <div className="flex items-center justify-between">
@@ -2343,22 +2724,22 @@ export default function Admin() {
                         Oferta Académica & Estadísticas de Impacto
                       </h3>
                       <p className="text-xs text-[#6b6048]">
-                        Indicadores clave mostrados en la cabecera de la sección Capacitación.
+                        Indicadores clave mostrados en la cabecera de la sección Capacitación (ES / EN).
                       </p>
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
-                    {trainingData.stats?.map((stat, idx) => (
+                    {statsList.map((stat, idx) => (
                       <div key={idx} className="p-4 rounded-2xl bg-white border border-[#d8ceb6] space-y-2">
                         <label className="text-[10px] font-bold uppercase tracking-wider text-[#4a5a22]">
                           Indicador #{idx + 1}
                         </label>
                         <input
                           type="text"
-                          value={stat.value}
+                          value={stat.value || ''}
                           onChange={(e) => {
-                            const next = [...trainingData.stats];
+                            const next = [...statsList];
                             next[idx] = { ...next[idx], value: e.target.value };
                             updateTrainingData({ stats: next });
                           }}
@@ -2366,12 +2747,26 @@ export default function Admin() {
                         />
                         <textarea
                           rows="2"
-                          value={stat.label.es}
+                          value={typeof stat.label === 'object' ? (stat.label?.es || '') : (stat.label || '')}
                           onChange={(e) => {
-                            const next = [...trainingData.stats];
-                            next[idx] = { ...next[idx], label: { ...next[idx].label, es: e.target.value } };
+                            const next = [...statsList];
+                            const curLabel = typeof next[idx].label === 'object' ? next[idx].label : { es: next[idx].label || '', en: '' };
+                            next[idx] = { ...next[idx], label: { ...curLabel, es: e.target.value } };
                             updateTrainingData({ stats: next });
                           }}
+                          placeholder="Etiqueta (ES)..."
+                          className="w-full px-3 py-1.5 rounded-lg bg-[#f5efe3] border border-[#d8ceb6] text-xs text-[#2d2618]"
+                        />
+                        <textarea
+                          rows="2"
+                          value={typeof stat.label === 'object' ? (stat.label?.en || '') : ''}
+                          onChange={(e) => {
+                            const next = [...statsList];
+                            const curLabel = typeof next[idx].label === 'object' ? next[idx].label : { es: next[idx].label || '', en: '' };
+                            next[idx] = { ...next[idx], label: { ...curLabel, en: e.target.value } };
+                            updateTrainingData({ stats: next });
+                          }}
+                          placeholder="Label (EN)..."
                           className="w-full px-3 py-1.5 rounded-lg bg-[#f5efe3] border border-[#d8ceb6] text-xs text-[#2d2618]"
                         />
                       </div>
@@ -2380,15 +2775,17 @@ export default function Admin() {
 
                   <div className="pt-4 flex justify-end">
                     <button
-                      onClick={() => showToast('Estadísticas académicas actualizadas')}
-                      className="px-5 py-2.5 rounded-xl bg-[#4a5a22] text-[#f5efe3] text-xs font-bold uppercase tracking-wider shadow-sm"
+                      type="button"
+                      onClick={() => notifySaveResult(updateTrainingData({ stats: statsList }), 'Estadísticas académicas guardadas')}
+                      className="px-5 py-2.5 rounded-xl bg-[#4a5a22] hover:bg-[#384519] text-[#f5efe3] text-xs font-bold uppercase tracking-wider shadow-sm cursor-pointer"
                     >
                       Guardar Estadísticas
                     </button>
                   </div>
                 </div>
               </div>
-            )}
+              );
+            })()}
 
             {/* SUB-TEMA: DIPLOMADOS */}
             {/* SUB-TEMA: DIPLOMADOS (MASTER-DETAIL 25% / 75%) */}
@@ -3523,7 +3920,7 @@ export default function Admin() {
                         />
                       </div>
 
-                      <div className="sm:col-span-2 space-y-1">
+                      <div className="space-y-1">
                         <label className="font-bold text-[#4a5a22]">Descripción Institucional (Español)</label>
                         <textarea
                           rows={2}
@@ -3534,6 +3931,24 @@ export default function Admin() {
                               organizaciones: {
                                 ...(prev.organizaciones || {}),
                                 description: { ...(prev.organizaciones?.description || {}), es: e.target.value },
+                              },
+                            }))
+                          }
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#f5efe3] border border-[#d8ceb6]"
+                        />
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="font-bold text-[#4a5a22]">Descripción Institucional (Inglés)</label>
+                        <textarea
+                          rows={2}
+                          value={org.description?.en || ''}
+                          onChange={(e) =>
+                            updateTrainingData((prev) => ({
+                              ...prev,
+                              organizaciones: {
+                                ...(prev.organizaciones || {}),
+                                description: { ...(prev.organizaciones?.description || {}), en: e.target.value },
                               },
                             }))
                           }
@@ -4731,14 +5146,32 @@ export default function Admin() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#d8ceb6]/60 text-[#2d2618]">
-                    {filteredArticles.map((art) => (
+                    {filteredArticles.map((art) => {
+                      const titleDisplay = getLocalizedVal(art.title) || 'Sin título';
+                      const catDisplay = getLocalizedVal(art.category) || art.type;
+                      const hasEn = Boolean(
+                        (typeof art.title === 'object' && art.title?.en?.trim()) ||
+                        (typeof art.summary === 'object' && art.summary?.en?.trim())
+                      );
+                      return (
                       <tr key={art.id} className="hover:bg-white/40 transition-colors">
                         <td className="py-4 px-6">
-                          <div className="font-serif text-sm font-medium text-[#2d2618] line-clamp-1">
-                            {art.title?.es}
+                          <div className="flex items-center gap-2">
+                            <span className="font-serif text-sm font-medium text-[#2d2618] line-clamp-1">
+                              {titleDisplay}
+                            </span>
+                            <span
+                              className={`px-1.5 py-0.5 rounded text-[9px] font-mono font-bold uppercase shrink-0 ${
+                                hasEn
+                                  ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                                  : 'bg-amber-100 text-amber-800 border border-amber-200'
+                              }`}
+                            >
+                              {hasEn ? 'ES+EN' : 'Solo ES'}
+                            </span>
                           </div>
                           <div className="text-[10px] uppercase font-bold text-[#4a5a22]">
-                            {art.category?.es || art.category}
+                            {catDisplay}
                           </div>
                         </td>
                         <td className="py-4 px-4 uppercase text-[10px] font-semibold text-[#4a5a22]">
@@ -4761,20 +5194,21 @@ export default function Admin() {
                             </Link>
                             <button
                               onClick={() => handleStartEditArticle(art)}
-                              className="px-2.5 py-1 rounded bg-[#4a5a22] text-white font-semibold text-xs"
+                              className="px-2.5 py-1 rounded bg-[#4a5a22] text-white font-semibold text-xs cursor-pointer"
                             >
                               Editar
                             </button>
                             <button
-                              onClick={() => handleDeleteArticle(art.id, art.title?.es || art.id)}
-                              className="p-1.5 rounded bg-red-100 text-red-800"
+                              onClick={() => handleDeleteArticle(art.id, titleDisplay || art.id)}
+                              className="p-1.5 rounded bg-red-100 text-red-800 cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
                           </div>
                         </td>
                       </tr>
-                    ))}
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -4908,9 +5342,9 @@ export default function Admin() {
                                   <h4 className="font-bold text-sm text-[#2d2618] leading-snug">
                                     {p.name || 'Sin nombre'}
                                   </h4>
-                                  {p.title && p.title !== p.name && (
+                                  {getLocalizedVal(p.title) && getLocalizedVal(p.title) !== p.name && (
                                     <p className="text-xs text-[#6b6048] line-clamp-1 font-serif">
-                                      {p.title}
+                                      {getLocalizedVal(p.title)}
                                     </p>
                                   )}
                                 </div>
@@ -5358,7 +5792,9 @@ export default function Admin() {
                             </div>
                           )}
 
-                          {editingPopup.designType === 'botanical-solid' && (
+                          {editingPopup.designType === 'botanical-solid' && (() => {
+                            const currentBgType = editingPopup.bgType || (editingPopup.bgImage ? 'image' : editingPopup.pngElement ? 'element' : 'solid');
+                            return (
                             <div className="pt-3 p-5 rounded-2xl bg-[#f5efe3] border border-[#d8ceb6] space-y-5 text-xs">
                               {/* Selector de Modo de Fondo */}
                               <div className="space-y-2">
@@ -5371,7 +5807,6 @@ export default function Admin() {
                                     { id: 'image', label: 'Imagen de Fondo Total', desc: 'Fotografía completa con opacidad y filtro' },
                                     { id: 'element', label: 'Elemento Sin Fondo', desc: 'Ilustración PNG/SVG flotante personalizada' },
                                   ].map((m) => {
-                                    const currentBgType = editingPopup.bgType || (editingPopup.bgImage ? 'image' : editingPopup.pngElement ? 'element' : 'solid');
                                     const isSelected = currentBgType === m.id;
                                     return (
                                       <button
@@ -5400,7 +5835,7 @@ export default function Admin() {
                               </div>
 
                               {/* MODO 1: COLOR SÓLIDO / DEGRADADO */}
-                              {(editingPopup.bgType || 'solid') === 'solid' && (
+                              {currentBgType === 'solid' && (
                                 <div className="space-y-4 pt-2 border-t border-[#d8ceb6]/80">
                                   {/* COLOR PRINCIPAL / INICIAL */}
                                   <div className="space-y-2">
@@ -5602,7 +6037,7 @@ export default function Admin() {
                               )}
 
                               {/* MODO 2: IMAGEN DE FONDO TOTAL */}
-                              {editingPopup.bgType === 'image' && (
+                              {currentBgType === 'image' && (
                                 <div className="space-y-4 pt-2 border-t border-[#d8ceb6]/80">
                                   <div className="space-y-1.5">
                                     <label className="font-bold text-[#4a5a22] uppercase tracking-wider">
@@ -5694,7 +6129,7 @@ export default function Admin() {
                               )}
 
                               {/* MODO 3: ELEMENTO SIN FONDO (PNG / SVG) */}
-                              {editingPopup.bgType === 'element' && (
+                              {currentBgType === 'element' && (
                                 <div className="space-y-4 pt-2 border-t border-[#d8ceb6]/80">
                                   <div className="space-y-1.5">
                                     <label className="font-bold text-[#4a5a22] uppercase tracking-wider">
@@ -5815,7 +6250,8 @@ export default function Admin() {
                                 </div>
                               )}
                             </div>
-                          )}
+                            );
+                          })()}
 
                           {editingPopup.designType !== 'botanical-solid' && (
                             <div className="pt-2 space-y-1.5 text-xs">
@@ -6309,9 +6745,10 @@ export default function Admin() {
                 bgStyle = { backgroundColor: '#4a5a22', color: '#f5efe3', borderColor: '#384519' };
               }
 
+              const fallbackBannerMsg = getLocalizedVal(b.message) || 'Inscripciones abiertas para diplomados internacionales 2026';
               const texts = b.marqueeTexts && b.marqueeTexts.length > 0
                 ? b.marqueeTexts
-                : [b.message || 'Inscripciones abiertas para diplomados internacionales 2026'];
+                : [fallbackBannerMsg];
 
               const images = b.marqueeImages && b.marqueeImages.length > 0
                 ? b.marqueeImages
@@ -6467,10 +6904,10 @@ export default function Admin() {
                     >
                       {bannerStyle === 'static' && (
                         <div className="flex items-center justify-between w-full gap-3">
-                          <span className="font-medium truncate">{b.message || 'Texto de aviso institucional'}</span>
+                          <span className="font-medium truncate">{getLocalizedVal(b.message) || 'Texto de aviso institucional'}</span>
                           {showCta && b.ctaLink && (
                             <span className="font-bold underline shrink-0 flex items-center gap-1 text-[11px]">
-                              {b.ctaText || 'Ver más'} &rarr;
+                              {getLocalizedVal(b.ctaText) || 'Ver más'} &rarr;
                             </span>
                           )}
                         </div>
@@ -6485,7 +6922,7 @@ export default function Admin() {
                             >
                               {[...texts, ...texts].map((txt, idx) => (
                                 <div key={idx} className="flex items-center gap-4 shrink-0 whitespace-nowrap">
-                                  <span className="font-medium text-[11px]">{txt}</span>
+                                  <span className="font-medium text-[11px]">{getLocalizedVal(txt)}</span>
                                   <span className="opacity-40 text-[9px]">◆</span>
                                 </div>
                               ))}
@@ -6493,7 +6930,7 @@ export default function Admin() {
                           </div>
                           {showCta && b.ctaLink && (
                             <span className="font-bold underline shrink-0 flex items-center gap-1 text-[11px] pl-2">
-                              {b.ctaText || 'Ver más'} &rarr;
+                              {getLocalizedVal(b.ctaText) || 'Ver más'} &rarr;
                             </span>
                           )}
                         </div>
@@ -6850,7 +7287,7 @@ export default function Admin() {
                             <span className="text-xs font-bold text-[#4a5a22] w-5 text-center">{idx + 1}.</span>
                             <input
                               type="text"
-                              value={txt}
+                              value={getLocalizedVal(txt)}
                               onChange={(e) => handleUpdateMarqueeText(idx, e.target.value)}
                               className="flex-1 px-3.5 py-2 rounded-xl bg-[#f5efe3]/40 border border-[#d8ceb6] text-xs text-[#2d2618]"
                             />
@@ -7068,7 +7505,7 @@ export default function Admin() {
                   <div className="pt-2 flex justify-end">
                     <button
                       type="button"
-                      onClick={() => showToast('Configuración de cinta de anuncios guardada')}
+                      onClick={() => notifySaveResult(updateBanner({}), 'Configuración de cinta de anuncios guardada')}
                       className="px-6 py-3 rounded-xl bg-[#4a5a22] text-[#f5efe3] text-xs font-bold uppercase tracking-wider shadow-md hover:bg-[#384519] transition-all flex items-center gap-2 cursor-pointer"
                     >
                       <Check className="w-4 h-4" />
@@ -7858,7 +8295,7 @@ export default function Admin() {
                               />
                             </div>
 
-                            <div className="sm:col-span-2 space-y-1">
+                            <div className="space-y-1">
                               <label className="font-bold text-[#4a5a22]">Área / Departamento (Español)</label>
                               <input
                                 type="text"
@@ -7875,7 +8312,24 @@ export default function Admin() {
                               />
                             </div>
 
-                            <div className="sm:col-span-2 space-y-1">
+                            <div className="space-y-1">
+                              <label className="font-bold text-[#4a5a22]">Area / Department (English)</label>
+                              <input
+                                type="text"
+                                value={typeof editingGovMember.area === 'object' ? editingGovMember.area?.en || '' : ''}
+                                onChange={(e) => {
+                                  const val = e.target.value;
+                                  setEditingGovMember({
+                                    ...editingGovMember,
+                                    area: typeof editingGovMember.area === 'object' ? { ...editingGovMember.area, en: val } : { es: editingGovMember.area || '', en: val },
+                                  });
+                                }}
+                                placeholder="e.g. Presidency & Governing Board"
+                                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#d8ceb6] text-xs text-[#2d2618]"
+                              />
+                            </div>
+
+                            <div className="space-y-1">
                               <label className="font-bold text-[#4a5a22]">País / Sede Institucional (Español)</label>
                               <input
                                 type="text"
@@ -7888,6 +8342,23 @@ export default function Admin() {
                                   });
                                 }}
                                 placeholder="Ej. México / Suiza"
+                                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#d8ceb6] text-xs text-[#2d2618]"
+                              />
+                            </div>
+
+                            <div className="space-y-1">
+                              <label className="font-bold text-[#4a5a22]">Country / Base (English)</label>
+                              <input
+                                type="text"
+                                value={typeof editingGovMember.country === 'object' ? editingGovMember.country?.en || '' : ''}
+                                onChange={(e) => {
+                                  const val = e.target.value;
+                                  setEditingGovMember({
+                                    ...editingGovMember,
+                                    country: typeof editingGovMember.country === 'object' ? { ...editingGovMember.country, en: val } : { es: editingGovMember.country || '', en: val },
+                                  });
+                                }}
+                                placeholder="e.g. Mexico / Switzerland"
                                 className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#d8ceb6] text-xs text-[#2d2618]"
                               />
                             </div>
@@ -8016,9 +8487,9 @@ export default function Admin() {
                               />
                             </div>
 
-                            <div className="sm:col-span-2 space-y-1">
+                            <div className="space-y-1">
                               <div className="flex items-center justify-between">
-                                <label className="font-bold text-[#4a5a22]">Atribuciones y Responsabilidades Directivas (Español)</label>
+                                <label className="font-bold text-[#4a5a22]">Atribuciones y Responsabilidades (Español)</label>
                                 <span className="text-[10px] text-[#8a7e68] font-mono">1 por línea</span>
                               </div>
                               <textarea
@@ -8039,13 +8510,47 @@ export default function Admin() {
                                     if (i < newLinesEs.length || (curLinesEn[i] && curLinesEn[i].trim())) {
                                       combined.push({
                                         es: newLinesEs[i] ?? '',
-                                        en: curLinesEn[i] ?? newLinesEs[i] ?? '',
+                                        en: curLinesEn[i] ?? '',
                                       });
                                     }
                                   }
                                   setEditingGovMember({ ...editingGovMember, responsibilities: combined });
                                 }}
                                 placeholder="Conducción institucional y representación...&#10;Orientación estratégica de la agenda..."
+                                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#d8ceb6] text-xs text-[#2d2618]"
+                              />
+                            </div>
+
+                            <div className="space-y-1">
+                              <div className="flex items-center justify-between">
+                                <label className="font-bold text-[#4a5a22]">Responsibilities & Mandate (English)</label>
+                                <span className="text-[10px] text-[#8a7e68] font-mono">1 per line</span>
+                              </div>
+                              <textarea
+                                rows={3}
+                                value={
+                                  Array.isArray(editingGovMember.responsibilities)
+                                    ? editingGovMember.responsibilities.map((r) => (typeof r === 'object' ? r.en ?? '' : '')).join('\n')
+                                    : ''
+                                }
+                                onChange={(e) => {
+                                  const newLinesEn = e.target.value.split('\n');
+                                  const curLinesEs = (Array.isArray(editingGovMember.responsibilities)
+                                    ? editingGovMember.responsibilities.map((r) => (typeof r === 'object' ? r.es ?? '' : r ?? ''))
+                                    : []);
+                                  const maxLen = Math.max(curLinesEs.length, newLinesEn.length);
+                                  const combined = [];
+                                  for (let i = 0; i < maxLen; i++) {
+                                    if (i < curLinesEs.length || (newLinesEn[i] && newLinesEn[i].trim())) {
+                                      combined.push({
+                                        es: curLinesEs[i] ?? '',
+                                        en: newLinesEn[i] ?? '',
+                                      });
+                                    }
+                                  }
+                                  setEditingGovMember({ ...editingGovMember, responsibilities: combined });
+                                }}
+                                placeholder="Institutional leadership and representation...&#10;Strategic orientation of the agenda..."
                                 className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#d8ceb6] text-xs text-[#2d2618]"
                               />
                             </div>

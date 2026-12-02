@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Plus,
   Trash2,
@@ -42,6 +42,7 @@ export default function ArticleBlockBuilder({
   blocks = [],
   onChange,
   defaultTemplate = 'classic',
+  onTemplateChange = null,
 }) {
   const [activeTab, setActiveTab] = useState('builder'); // 'builder' | 'preview'
   const [previewTemplate, setPreviewTemplate] = useState(defaultTemplate || 'classic');
@@ -50,6 +51,29 @@ export default function ArticleBlockBuilder({
   const [showSectionPicker, setShowSectionPicker] = useState(false);
   const [draggedWidget, setDraggedWidget] = useState(null); // { type, columnCount }
   const [activeDropZone, setActiveDropZone] = useState(null); // 'top' | number | 'bottom' | 'empty'
+
+  useEffect(() => {
+    setPreviewTemplate(defaultTemplate || 'classic');
+  }, [defaultTemplate]);
+
+  const blockHasEnglish = (blk) => {
+    if (!blk) return true;
+    if (blk.type === 'divider') return true;
+    if (blk.type === 'image') return Boolean(blk.url);
+    if (blk.type === 'paragraph' || blk.type === 'heading' || blk.type === 'quote') {
+      return Boolean(blk.text?.en && blk.text.en.trim());
+    }
+    if (blk.type === 'callout') {
+      return Boolean((blk.title?.en && blk.title.en.trim()) || (blk.text?.en && blk.text.en.trim()));
+    }
+    if (blk.type === 'keyPoints') {
+      return Array.isArray(blk.items) && blk.items.some((it) => it?.en && it.en.trim());
+    }
+    if (blk.type === 'columns') {
+      return Array.isArray(blk.columns) && blk.columns.some((c) => (c?.title?.en && c.title.en.trim()) || (c?.text?.en && c.text.en.trim()));
+    }
+    return false;
+  };
 
   const selectedBlock =
     editingBlockIndex !== null && blocks[editingBlockIndex]
@@ -236,7 +260,10 @@ export default function ArticleBlockBuilder({
               <button
                 key={tpl.id}
                 type="button"
-                onClick={() => setPreviewTemplate(tpl.id)}
+                onClick={() => {
+                  setPreviewTemplate(tpl.id);
+                  if (onTemplateChange) onTemplateChange(tpl.id);
+                }}
                 className={`px-2.5 py-1 rounded-xl text-[11px] font-medium transition-all cursor-pointer ${
                   previewTemplate === tpl.id
                     ? 'bg-[#4a5a22] text-white shadow-xs font-semibold'
@@ -612,6 +639,17 @@ export default function ArticleBlockBuilder({
                           <span className="text-xs font-bold text-[#2d2618] uppercase tracking-wide">
                             {meta.name}
                           </span>
+                          {block.type !== 'divider' && block.type !== 'image' && (
+                            <span
+                              className={`px-1.5 py-0.5 rounded text-[9px] font-mono font-bold uppercase ${
+                                blockHasEnglish(block)
+                                  ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                                  : 'bg-amber-100 text-amber-800 border border-amber-200'
+                              }`}
+                            >
+                              {blockHasEnglish(block) ? 'ES + EN' : 'Falta EN'}
+                            </span>
+                          )}
                         </div>
 
                         {/* ACCIONES FLOTANTES ELEMENTOR */}
@@ -933,18 +971,36 @@ export default function ArticleBlockBuilder({
                 {selectedBlock.type === 'paragraph' && (
                   <div className="space-y-4">
                     <div className="space-y-1.5">
-                      <label className="text-xs font-bold uppercase tracking-wider text-[#4a5a22]">
-                        Texto del Párrafo (Español)
+                      <label className="text-xs font-bold uppercase tracking-wider text-[#4a5a22] flex items-center justify-between">
+                        <span>Texto del Párrafo (Español)</span>
+                        <span className="text-[10px] font-mono text-[#6b6048]">ES</span>
                       </label>
                       <textarea
-                        rows="6"
+                        rows="5"
                         value={selectedBlock.text?.es || ''}
                         onChange={(e) =>
                           handleUpdateSelectedBlock({
                             text: { ...selectedBlock.text, es: e.target.value },
                           })
                         }
-                        placeholder="Redacta el contenido editorial del párrafo..."
+                        placeholder="Redacta el contenido editorial del párrafo en español..."
+                        className="w-full p-4 rounded-2xl bg-white border border-[#d8ceb6] text-sm text-[#2d2618] focus:outline-none focus:border-[#4a5a22] leading-relaxed shadow-xs"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-bold uppercase tracking-wider text-[#4a5a22] flex items-center justify-between">
+                        <span>Paragraph Text (English)</span>
+                        <span className="text-[10px] font-mono text-[#6b6048]">EN</span>
+                      </label>
+                      <textarea
+                        rows="5"
+                        value={selectedBlock.text?.en || ''}
+                        onChange={(e) =>
+                          handleUpdateSelectedBlock({
+                            text: { ...selectedBlock.text, en: e.target.value },
+                          })
+                        }
+                        placeholder="Write the paragraph content in English..."
                         className="w-full p-4 rounded-2xl bg-white border border-[#d8ceb6] text-sm text-[#2d2618] focus:outline-none focus:border-[#4a5a22] leading-relaxed shadow-xs"
                       />
                     </div>
@@ -1046,48 +1102,96 @@ export default function ArticleBlockBuilder({
                           selectedBlock.columns[editingColumnIndex].type === 'card' ||
                           !selectedBlock.columns[editingColumnIndex].type) && (
                           <div className="space-y-3">
-                            <input
-                              type="text"
-                              value={selectedBlock.columns[editingColumnIndex].badge?.es || ''}
-                              onChange={(e) =>
-                                handleUpdateColumnItem(editingColumnIndex, {
-                                  badge: {
-                                    ...selectedBlock.columns[editingColumnIndex].badge,
-                                    es: e.target.value,
-                                  },
-                                })
-                              }
-                              placeholder="Badge / Etiqueta (ej. 01 · Fase I)..."
-                              className="w-full px-3.5 py-2 rounded-xl bg-[#f5efe3]/50 border border-[#d8ceb6] text-xs text-[#2d2618]"
-                            />
-                            <input
-                              type="text"
-                              value={selectedBlock.columns[editingColumnIndex].title?.es || ''}
-                              onChange={(e) =>
-                                handleUpdateColumnItem(editingColumnIndex, {
-                                  title: {
-                                    ...selectedBlock.columns[editingColumnIndex].title,
-                                    es: e.target.value,
-                                  },
-                                })
-                              }
-                              placeholder="Título del elemento..."
-                              className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#d8ceb6] text-xs font-bold text-[#2d2618]"
-                            />
-                            <textarea
-                              rows="3"
-                              value={selectedBlock.columns[editingColumnIndex].text?.es || ''}
-                              onChange={(e) =>
-                                handleUpdateColumnItem(editingColumnIndex, {
-                                  text: {
-                                    ...selectedBlock.columns[editingColumnIndex].text,
-                                    es: e.target.value,
-                                  },
-                                })
-                              }
-                              placeholder="Descripción o contenido de la columna..."
-                              className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#d8ceb6] text-xs text-[#2d2618]"
-                            />
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                              <input
+                                type="text"
+                                value={selectedBlock.columns[editingColumnIndex].badge?.es || ''}
+                                onChange={(e) =>
+                                  handleUpdateColumnItem(editingColumnIndex, {
+                                    badge: {
+                                      ...selectedBlock.columns[editingColumnIndex].badge,
+                                      es: e.target.value,
+                                    },
+                                  })
+                                }
+                                placeholder="Badge ES (ej. 01 · Fase I)"
+                                className="w-full px-3.5 py-2 rounded-xl bg-[#f5efe3]/50 border border-[#d8ceb6] text-xs text-[#2d2618]"
+                              />
+                              <input
+                                type="text"
+                                value={selectedBlock.columns[editingColumnIndex].badge?.en || ''}
+                                onChange={(e) =>
+                                  handleUpdateColumnItem(editingColumnIndex, {
+                                    badge: {
+                                      ...selectedBlock.columns[editingColumnIndex].badge,
+                                      en: e.target.value,
+                                    },
+                                  })
+                                }
+                                placeholder="Badge EN (e.g. 01 · Phase I)"
+                                className="w-full px-3.5 py-2 rounded-xl bg-[#f5efe3]/50 border border-[#d8ceb6] text-xs text-[#2d2618]"
+                              />
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                              <input
+                                type="text"
+                                value={selectedBlock.columns[editingColumnIndex].title?.es || ''}
+                                onChange={(e) =>
+                                  handleUpdateColumnItem(editingColumnIndex, {
+                                    title: {
+                                      ...selectedBlock.columns[editingColumnIndex].title,
+                                      es: e.target.value,
+                                    },
+                                  })
+                                }
+                                placeholder="Título (Español)..."
+                                className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#d8ceb6] text-xs font-bold text-[#2d2618]"
+                              />
+                              <input
+                                type="text"
+                                value={selectedBlock.columns[editingColumnIndex].title?.en || ''}
+                                onChange={(e) =>
+                                  handleUpdateColumnItem(editingColumnIndex, {
+                                    title: {
+                                      ...selectedBlock.columns[editingColumnIndex].title,
+                                      en: e.target.value,
+                                    },
+                                  })
+                                }
+                                placeholder="Title (English)..."
+                                className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#d8ceb6] text-xs font-bold text-[#2d2618]"
+                              />
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                              <textarea
+                                rows="3"
+                                value={selectedBlock.columns[editingColumnIndex].text?.es || ''}
+                                onChange={(e) =>
+                                  handleUpdateColumnItem(editingColumnIndex, {
+                                    text: {
+                                      ...selectedBlock.columns[editingColumnIndex].text,
+                                      es: e.target.value,
+                                    },
+                                  })
+                                }
+                                placeholder="Descripción (Español)..."
+                                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#d8ceb6] text-xs text-[#2d2618]"
+                              />
+                              <textarea
+                                rows="3"
+                                value={selectedBlock.columns[editingColumnIndex].text?.en || ''}
+                                onChange={(e) =>
+                                  handleUpdateColumnItem(editingColumnIndex, {
+                                    text: {
+                                      ...selectedBlock.columns[editingColumnIndex].text,
+                                      en: e.target.value,
+                                    },
+                                  })
+                                }
+                                placeholder="Description (English)..."
+                                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#d8ceb6] text-xs text-[#2d2618]"
+                              />
+                            </div>
                           </div>
                         )}
 
@@ -1105,34 +1209,66 @@ export default function ArticleBlockBuilder({
                               placeholder="Cifra (ej. 450k ha, +85%, 01, $4M)..."
                               className="w-full px-4 py-2.5 rounded-xl bg-white border border-[#d8ceb6] text-xl font-serif font-bold text-[#4a5a22]"
                             />
-                            <input
-                              type="text"
-                              value={selectedBlock.columns[editingColumnIndex].title?.es || ''}
-                              onChange={(e) =>
-                                handleUpdateColumnItem(editingColumnIndex, {
-                                  title: {
-                                    ...selectedBlock.columns[editingColumnIndex].title,
-                                    es: e.target.value,
-                                  },
-                                })
-                              }
-                              placeholder="Etiqueta / Concepto..."
-                              className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#d8ceb6] text-xs font-semibold text-[#2d2618]"
-                            />
-                            <textarea
-                              rows="2"
-                              value={selectedBlock.columns[editingColumnIndex].text?.es || ''}
-                              onChange={(e) =>
-                                handleUpdateColumnItem(editingColumnIndex, {
-                                  text: {
-                                    ...selectedBlock.columns[editingColumnIndex].text,
-                                    es: e.target.value,
-                                  },
-                                })
-                              }
-                              placeholder="Detalle explicativo de la métrica..."
-                              className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#d8ceb6] text-xs text-[#2d2618]"
-                            />
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                              <input
+                                type="text"
+                                value={selectedBlock.columns[editingColumnIndex].title?.es || ''}
+                                onChange={(e) =>
+                                  handleUpdateColumnItem(editingColumnIndex, {
+                                    title: {
+                                      ...selectedBlock.columns[editingColumnIndex].title,
+                                      es: e.target.value,
+                                    },
+                                  })
+                                }
+                                placeholder="Concepto (Español)..."
+                                className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#d8ceb6] text-xs font-semibold text-[#2d2618]"
+                              />
+                              <input
+                                type="text"
+                                value={selectedBlock.columns[editingColumnIndex].title?.en || ''}
+                                onChange={(e) =>
+                                  handleUpdateColumnItem(editingColumnIndex, {
+                                    title: {
+                                      ...selectedBlock.columns[editingColumnIndex].title,
+                                      en: e.target.value,
+                                    },
+                                  })
+                                }
+                                placeholder="Concept (English)..."
+                                className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#d8ceb6] text-xs font-semibold text-[#2d2618]"
+                              />
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                              <textarea
+                                rows="2"
+                                value={selectedBlock.columns[editingColumnIndex].text?.es || ''}
+                                onChange={(e) =>
+                                  handleUpdateColumnItem(editingColumnIndex, {
+                                    text: {
+                                      ...selectedBlock.columns[editingColumnIndex].text,
+                                      es: e.target.value,
+                                    },
+                                  })
+                                }
+                                placeholder="Detalle (Español)..."
+                                className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#d8ceb6] text-xs text-[#2d2618]"
+                              />
+                              <textarea
+                                rows="2"
+                                value={selectedBlock.columns[editingColumnIndex].text?.en || ''}
+                                onChange={(e) =>
+                                  handleUpdateColumnItem(editingColumnIndex, {
+                                    text: {
+                                      ...selectedBlock.columns[editingColumnIndex].text,
+                                      en: e.target.value,
+                                    },
+                                  })
+                                }
+                                placeholder="Detail (English)..."
+                                className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#d8ceb6] text-xs text-[#2d2618]"
+                              />
+                            </div>
                           </div>
                         )}
 
@@ -1150,40 +1286,72 @@ export default function ArticleBlockBuilder({
                               placeholder="URL de fotografía (https://images.unsplash.com/...)"
                               className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#d8ceb6] text-xs text-[#2d2618]"
                             />
-                            <input
-                              type="text"
-                              value={selectedBlock.columns[editingColumnIndex].caption?.es || ''}
-                              onChange={(e) =>
-                                handleUpdateColumnItem(editingColumnIndex, {
-                                  caption: {
-                                    ...selectedBlock.columns[editingColumnIndex].caption,
-                                    es: e.target.value,
-                                  },
-                                })
-                              }
-                              placeholder="Pie de foto / Leyenda..."
-                              className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#d8ceb6] text-xs text-[#2d2618]"
-                            />
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                              <input
+                                type="text"
+                                value={selectedBlock.columns[editingColumnIndex].caption?.es || ''}
+                                onChange={(e) =>
+                                  handleUpdateColumnItem(editingColumnIndex, {
+                                    caption: {
+                                      ...selectedBlock.columns[editingColumnIndex].caption,
+                                      es: e.target.value,
+                                    },
+                                  })
+                                }
+                                placeholder="Pie de foto (Español)..."
+                                className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#d8ceb6] text-xs text-[#2d2618]"
+                              />
+                              <input
+                                type="text"
+                                value={selectedBlock.columns[editingColumnIndex].caption?.en || ''}
+                                onChange={(e) =>
+                                  handleUpdateColumnItem(editingColumnIndex, {
+                                    caption: {
+                                      ...selectedBlock.columns[editingColumnIndex].caption,
+                                      en: e.target.value,
+                                    },
+                                  })
+                                }
+                                placeholder="Caption (English)..."
+                                className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#d8ceb6] text-xs text-[#2d2618]"
+                              />
+                            </div>
                           </div>
                         )}
 
                         {/* Campos de Cita */}
                         {selectedBlock.columns[editingColumnIndex].type === 'quote' && (
                           <div className="space-y-3">
-                            <textarea
-                              rows="3"
-                              value={selectedBlock.columns[editingColumnIndex].text?.es || ''}
-                              onChange={(e) =>
-                                handleUpdateColumnItem(editingColumnIndex, {
-                                  text: {
-                                    ...selectedBlock.columns[editingColumnIndex].text,
-                                    es: e.target.value,
-                                  },
-                                })
-                              }
-                              placeholder="Frase o cita breve..."
-                              className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#d8ceb6] text-xs italic text-[#2d2618]"
-                            />
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                              <textarea
+                                rows="3"
+                                value={selectedBlock.columns[editingColumnIndex].text?.es || ''}
+                                onChange={(e) =>
+                                  handleUpdateColumnItem(editingColumnIndex, {
+                                    text: {
+                                      ...selectedBlock.columns[editingColumnIndex].text,
+                                      es: e.target.value,
+                                    },
+                                  })
+                                }
+                                placeholder="Frase o cita breve (Español)..."
+                                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#d8ceb6] text-xs italic text-[#2d2618]"
+                              />
+                              <textarea
+                                rows="3"
+                                value={selectedBlock.columns[editingColumnIndex].text?.en || ''}
+                                onChange={(e) =>
+                                  handleUpdateColumnItem(editingColumnIndex, {
+                                    text: {
+                                      ...selectedBlock.columns[editingColumnIndex].text,
+                                      en: e.target.value,
+                                    },
+                                  })
+                                }
+                                placeholder="Quote (English)..."
+                                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#d8ceb6] text-xs italic text-[#2d2618]"
+                              />
+                            </div>
                             <input
                               type="text"
                               value={selectedBlock.columns[editingColumnIndex].author || ''}
@@ -1204,21 +1372,41 @@ export default function ArticleBlockBuilder({
 
                 {/* 3. SUBTÍTULO */}
                 {selectedBlock.type === 'heading' && (
-                  <div className="space-y-2">
-                    <label className="text-xs font-bold uppercase tracking-wider text-[#4a5a22]">
-                      Texto del Subtítulo (H2)
-                    </label>
-                    <input
-                      type="text"
-                      value={selectedBlock.text?.es || ''}
-                      onChange={(e) =>
-                        handleUpdateSelectedBlock({
-                          text: { ...selectedBlock.text, es: e.target.value },
-                        })
-                      }
-                      placeholder="Ej. Pilares del Mecanismo de Financiamiento..."
-                      className="w-full p-4 rounded-2xl bg-white border border-[#d8ceb6] text-base font-serif font-bold text-[#2d2618]"
-                    />
+                  <div className="space-y-4">
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-bold uppercase tracking-wider text-[#4a5a22] flex items-center justify-between">
+                        <span>Texto del Subtítulo H2 (Español)</span>
+                        <span className="text-[10px] font-mono text-[#6b6048]">ES</span>
+                      </label>
+                      <input
+                        type="text"
+                        value={selectedBlock.text?.es || ''}
+                        onChange={(e) =>
+                          handleUpdateSelectedBlock({
+                            text: { ...selectedBlock.text, es: e.target.value },
+                          })
+                        }
+                        placeholder="Ej. Pilares del Mecanismo de Financiamiento..."
+                        className="w-full p-4 rounded-2xl bg-white border border-[#d8ceb6] text-base font-serif font-bold text-[#2d2618]"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-bold uppercase tracking-wider text-[#4a5a22] flex items-center justify-between">
+                        <span>Section Heading H2 (English)</span>
+                        <span className="text-[10px] font-mono text-[#6b6048]">EN</span>
+                      </label>
+                      <input
+                        type="text"
+                        value={selectedBlock.text?.en || ''}
+                        onChange={(e) =>
+                          handleUpdateSelectedBlock({
+                            text: { ...selectedBlock.text, en: e.target.value },
+                          })
+                        }
+                        placeholder="e.g. Pillars of the Financing Mechanism..."
+                        className="w-full p-4 rounded-2xl bg-white border border-[#d8ceb6] text-base font-serif font-bold text-[#2d2618]"
+                      />
+                    </div>
                   </div>
                 )}
 
@@ -1226,18 +1414,36 @@ export default function ArticleBlockBuilder({
                 {selectedBlock.type === 'quote' && (
                   <div className="space-y-4">
                     <div className="space-y-1.5">
-                      <label className="text-xs font-bold uppercase tracking-wider text-[#4a5a22]">
-                        Frase de la Cita Destacada
+                      <label className="text-xs font-bold uppercase tracking-wider text-[#4a5a22] flex items-center justify-between">
+                        <span>Frase de la Cita Destacada (Español)</span>
+                        <span className="text-[10px] font-mono text-[#6b6048]">ES</span>
                       </label>
                       <textarea
-                        rows="4"
+                        rows="3"
                         value={selectedBlock.text?.es || ''}
                         onChange={(e) =>
                           handleUpdateSelectedBlock({
                             text: { ...selectedBlock.text, es: e.target.value },
                           })
                         }
-                        placeholder="Frase memorable destacada..."
+                        placeholder="Frase memorable destacada en español..."
+                        className="w-full p-4 rounded-2xl bg-white border border-[#d8ceb6] text-base font-serif italic text-[#2d2618]"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-bold uppercase tracking-wider text-[#4a5a22] flex items-center justify-between">
+                        <span>Pull Quote (English)</span>
+                        <span className="text-[10px] font-mono text-[#6b6048]">EN</span>
+                      </label>
+                      <textarea
+                        rows="3"
+                        value={selectedBlock.text?.en || ''}
+                        onChange={(e) =>
+                          handleUpdateSelectedBlock({
+                            text: { ...selectedBlock.text, en: e.target.value },
+                          })
+                        }
+                        placeholder="Featured quote in English..."
                         className="w-full p-4 rounded-2xl bg-white border border-[#d8ceb6] text-base font-serif italic text-[#2d2618]"
                       />
                     </div>
@@ -1275,21 +1481,39 @@ export default function ArticleBlockBuilder({
                         className="w-full px-4 py-3 rounded-xl bg-white border border-[#d8ceb6] text-sm text-[#2d2618]"
                       />
                     </div>
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-bold uppercase tracking-wider text-[#4a5a22]">
-                        Pie de Foto / Leyenda
-                      </label>
-                      <input
-                        type="text"
-                        value={selectedBlock.caption?.es || ''}
-                        onChange={(e) =>
-                          handleUpdateSelectedBlock({
-                            caption: { ...selectedBlock.caption, es: e.target.value },
-                          })
-                        }
-                        placeholder="Descripción o crédito de la fotografía..."
-                        className="w-full px-4 py-3 rounded-xl bg-white border border-[#d8ceb6] text-xs text-[#2d2618]"
-                      />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-bold uppercase tracking-wider text-[#4a5a22]">
+                          Pie de Foto (Español)
+                        </label>
+                        <input
+                          type="text"
+                          value={selectedBlock.caption?.es || ''}
+                          onChange={(e) =>
+                            handleUpdateSelectedBlock({
+                              caption: { ...selectedBlock.caption, es: e.target.value },
+                            })
+                          }
+                          placeholder="Descripción o crédito en español..."
+                          className="w-full px-4 py-3 rounded-xl bg-white border border-[#d8ceb6] text-xs text-[#2d2618]"
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-bold uppercase tracking-wider text-[#4a5a22]">
+                          Photo Caption (English)
+                        </label>
+                        <input
+                          type="text"
+                          value={selectedBlock.caption?.en || ''}
+                          onChange={(e) =>
+                            handleUpdateSelectedBlock({
+                              caption: { ...selectedBlock.caption, en: e.target.value },
+                            })
+                          }
+                          placeholder="Photo caption or credit in English..."
+                          className="w-full px-4 py-3 rounded-xl bg-white border border-[#d8ceb6] text-xs text-[#2d2618]"
+                        />
+                      </div>
                     </div>
                   </div>
                 )}
@@ -1322,35 +1546,69 @@ export default function ArticleBlockBuilder({
                         ))}
                       </div>
                     </div>
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-bold uppercase tracking-wider text-[#4a5a22]">
-                        Título de la Nota
-                      </label>
-                      <input
-                        type="text"
-                        value={selectedBlock.title?.es || ''}
-                        onChange={(e) =>
-                          handleUpdateSelectedBlock({
-                            title: { ...selectedBlock.title, es: e.target.value },
-                          })
-                        }
-                        className="w-full px-4 py-2.5 rounded-xl bg-white border border-[#d8ceb6] text-xs font-bold text-[#2d2618]"
-                      />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-bold uppercase tracking-wider text-[#4a5a22]">
+                          Título de la Nota (Español)
+                        </label>
+                        <input
+                          type="text"
+                          value={selectedBlock.title?.es || ''}
+                          onChange={(e) =>
+                            handleUpdateSelectedBlock({
+                              title: { ...selectedBlock.title, es: e.target.value },
+                            })
+                          }
+                          className="w-full px-4 py-2.5 rounded-xl bg-white border border-[#d8ceb6] text-xs font-bold text-[#2d2618]"
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-bold uppercase tracking-wider text-[#4a5a22]">
+                          Note Title (English)
+                        </label>
+                        <input
+                          type="text"
+                          value={selectedBlock.title?.en || ''}
+                          onChange={(e) =>
+                            handleUpdateSelectedBlock({
+                              title: { ...selectedBlock.title, en: e.target.value },
+                            })
+                          }
+                          className="w-full px-4 py-2.5 rounded-xl bg-white border border-[#d8ceb6] text-xs font-bold text-[#2d2618]"
+                        />
+                      </div>
                     </div>
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-bold uppercase tracking-wider text-[#4a5a22]">
-                        Contenido
-                      </label>
-                      <textarea
-                        rows="3"
-                        value={selectedBlock.text?.es || ''}
-                        onChange={(e) =>
-                          handleUpdateSelectedBlock({
-                            text: { ...selectedBlock.text, es: e.target.value },
-                          })
-                        }
-                        className="w-full p-3 rounded-xl bg-white border border-[#d8ceb6] text-xs text-[#2d2618]"
-                      />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-bold uppercase tracking-wider text-[#4a5a22]">
+                          Contenido (Español)
+                        </label>
+                        <textarea
+                          rows="3"
+                          value={selectedBlock.text?.es || ''}
+                          onChange={(e) =>
+                            handleUpdateSelectedBlock({
+                              text: { ...selectedBlock.text, es: e.target.value },
+                            })
+                          }
+                          className="w-full p-3 rounded-xl bg-white border border-[#d8ceb6] text-xs text-[#2d2618]"
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-bold uppercase tracking-wider text-[#4a5a22]">
+                          Content (English)
+                        </label>
+                        <textarea
+                          rows="3"
+                          value={selectedBlock.text?.en || ''}
+                          onChange={(e) =>
+                            handleUpdateSelectedBlock({
+                              text: { ...selectedBlock.text, en: e.target.value },
+                            })
+                          }
+                          className="w-full p-3 rounded-xl bg-white border border-[#d8ceb6] text-xs text-[#2d2618]"
+                        />
+                      </div>
                     </div>
                   </div>
                 )}
@@ -1358,40 +1616,71 @@ export default function ArticleBlockBuilder({
                 {/* 7. PUNTOS CLAVE */}
                 {selectedBlock.type === 'keyPoints' && (
                   <div className="space-y-4">
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-bold uppercase tracking-wider text-[#4a5a22]">
-                        Título del Bloque
-                      </label>
-                      <input
-                        type="text"
-                        value={selectedBlock.title?.es || ''}
-                        onChange={(e) =>
-                          handleUpdateSelectedBlock({
-                            title: { ...selectedBlock.title, es: e.target.value },
-                          })
-                        }
-                        className="w-full px-4 py-2.5 rounded-xl bg-white border border-[#d8ceb6] text-xs font-bold text-[#2d2618]"
-                      />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-bold uppercase tracking-wider text-[#4a5a22]">
+                          Título del Bloque (Español)
+                        </label>
+                        <input
+                          type="text"
+                          value={selectedBlock.title?.es || ''}
+                          onChange={(e) =>
+                            handleUpdateSelectedBlock({
+                              title: { ...selectedBlock.title, es: e.target.value },
+                            })
+                          }
+                          className="w-full px-4 py-2.5 rounded-xl bg-white border border-[#d8ceb6] text-xs font-bold text-[#2d2618]"
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-bold uppercase tracking-wider text-[#4a5a22]">
+                          Block Title (English)
+                        </label>
+                        <input
+                          type="text"
+                          value={selectedBlock.title?.en || ''}
+                          onChange={(e) =>
+                            handleUpdateSelectedBlock({
+                              title: { ...selectedBlock.title, en: e.target.value },
+                            })
+                          }
+                          className="w-full px-4 py-2.5 rounded-xl bg-white border border-[#d8ceb6] text-xs font-bold text-[#2d2618]"
+                        />
+                      </div>
                     </div>
-                    <div className="space-y-2">
+                    <div className="space-y-2.5">
                       <label className="text-xs font-bold uppercase tracking-wider text-[#4a5a22]">
-                        Lista de Puntos
+                        Lista de Puntos (ES / EN)
                       </label>
                       {selectedBlock.items?.map((it, itIdx) => (
-                        <div key={itIdx} className="flex items-center gap-2">
-                          <span className="font-mono text-xs font-bold text-[#4a5a22]">
+                        <div key={itIdx} className="flex items-start gap-2 p-2.5 rounded-xl bg-white/80 border border-[#d8ceb6]">
+                          <span className="font-mono text-xs font-bold text-[#4a5a22] pt-2">
                             0{itIdx + 1}.
                           </span>
-                          <input
-                            type="text"
-                            value={it.es || ''}
-                            onChange={(e) => {
-                              const newItems = [...(selectedBlock.items || [])];
-                              newItems[itIdx] = { ...newItems[itIdx], es: e.target.value };
-                              handleUpdateSelectedBlock({ items: newItems });
-                            }}
-                            className="flex-1 px-3 py-2 rounded-xl bg-white border border-[#d8ceb6] text-xs text-[#2d2618]"
-                          />
+                          <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <input
+                              type="text"
+                              value={it.es || ''}
+                              onChange={(e) => {
+                                const newItems = [...(selectedBlock.items || [])];
+                                newItems[itIdx] = { ...newItems[itIdx], es: e.target.value };
+                                handleUpdateSelectedBlock({ items: newItems });
+                              }}
+                              placeholder="Punto clave (ES)..."
+                              className="w-full px-3 py-2 rounded-xl bg-white border border-[#d8ceb6] text-xs text-[#2d2618]"
+                            />
+                            <input
+                              type="text"
+                              value={it.en || ''}
+                              onChange={(e) => {
+                                const newItems = [...(selectedBlock.items || [])];
+                                newItems[itIdx] = { ...newItems[itIdx], en: e.target.value };
+                                handleUpdateSelectedBlock({ items: newItems });
+                              }}
+                              placeholder="Key point (EN)..."
+                              className="w-full px-3 py-2 rounded-xl bg-white border border-[#d8ceb6] text-xs text-[#2d2618]"
+                            />
+                          </div>
                           <button
                             type="button"
                             onClick={() => {
@@ -1400,7 +1689,7 @@ export default function ArticleBlockBuilder({
                               );
                               handleUpdateSelectedBlock({ items: newItems });
                             }}
-                            className="p-1.5 text-red-700 hover:text-red-900"
+                            className="p-2 text-red-700 hover:text-red-900"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>

@@ -15,8 +15,10 @@ CREATE TABLE `cga_site_settings` (
   `banner_enabled` TINYINT(1) DEFAULT 1,
   `banner_style` VARCHAR(50) DEFAULT 'static',
   `banner_message` VARCHAR(500) DEFAULT 'Consejo Global Ambiental · Plataforma Institucional de Custodia Biocultural y Diplomacia Ambiental.',
+  `banner_message_en` VARCHAR(500) DEFAULT 'Global Environmental Council · Institutional Platform for Biocultural Custody and Environmental Diplomacy.',
   `banner_show_cta` TINYINT(1) DEFAULT 1,
   `banner_cta_text` VARCHAR(100) DEFAULT 'Conocer más',
+  `banner_cta_text_en` VARCHAR(100) DEFAULT 'Learn more',
   `banner_cta_link` VARCHAR(255) DEFAULT '/contacto',
   `banner_theme` VARCHAR(50) DEFAULT 'moss',
   `banner_bg_color` VARCHAR(20) DEFAULT '#4a5a22',
@@ -33,6 +35,7 @@ CREATE TABLE `cga_site_settings` (
 CREATE TABLE `cga_marquee_texts` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `text_content` VARCHAR(255) NOT NULL,
+  `text_content_en` VARCHAR(255) DEFAULT '',
   `sort_order` INT DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -40,6 +43,7 @@ CREATE TABLE `cga_marquee_images` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `image_url` VARCHAR(500) NOT NULL,
   `link_url` VARCHAR(255) DEFAULT '',
+  `crop_position` VARCHAR(30) DEFAULT 'center',
   `sort_order` INT DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -115,17 +119,37 @@ CREATE TABLE `cga_popups` (
   `trigger_scroll_percent` INT DEFAULT 25,
   `has_cta_button` TINYINT(1) DEFAULT 1,
   `title` VARCHAR(255) DEFAULT '',
+  `title_en` VARCHAR(255) DEFAULT '',
   `subtitle` VARCHAR(255) DEFAULT '',
+  `subtitle_en` VARCHAR(255) DEFAULT '',
   `message` TEXT,
+  `message_en` TEXT,
   `image` VARCHAR(500) DEFAULT '',
   `png_element` VARCHAR(255) DEFAULT '',
   `highlight_badge` VARCHAR(100) DEFAULT '',
+  `highlight_badge_en` VARCHAR(100) DEFAULT '',
   `cta_text` VARCHAR(100) DEFAULT '',
+  `cta_text_en` VARCHAR(100) DEFAULT '',
   `cta_link` VARCHAR(255) DEFAULT '',
   `secondary_cta_text` VARCHAR(100) DEFAULT '',
+  `secondary_cta_text_en` VARCHAR(100) DEFAULT '',
   `secondary_cta_link` VARCHAR(255) DEFAULT '',
   `corner_position` VARCHAR(50) DEFAULT 'bottom-right',
   `once_per_session` TINYINT(1) DEFAULT 0,
+  `bg_type` VARCHAR(30) DEFAULT '',
+  `bg_color` VARCHAR(30) DEFAULT '',
+  `has_gradient` TINYINT(1) DEFAULT 0,
+  `gradient_secondary_color` VARCHAR(30) DEFAULT '',
+  `gradient_direction` VARCHAR(20) DEFAULT 'to-b',
+  `bg_image` VARCHAR(500) DEFAULT '',
+  `bg_opacity` INT DEFAULT 80,
+  `bg_filter` VARCHAR(30) DEFAULT 'normal',
+  `bg_overlay` VARCHAR(30) DEFAULT 'dark',
+  `element_position` VARCHAR(30) DEFAULT 'bottom-right',
+  `element_size` VARCHAR(20) DEFAULT 'md',
+  `element_opacity` INT DEFAULT 30,
+  `element_filter` VARCHAR(30) DEFAULT 'none',
+  `sort_order` INT DEFAULT 0,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   KEY `idx_enabled` (`enabled`),
@@ -146,6 +170,10 @@ CREATE TABLE `cga_training_org_section` (
   `description_en` TEXT,
   `cta_text_es` VARCHAR(100) DEFAULT '',
   `cta_text_en` VARCHAR(100) DEFAULT '',
+  `stats_json` LONGTEXT DEFAULT NULL,
+  `programs_json` LONGTEXT DEFAULT NULL,
+  `benefits_json` LONGTEXT DEFAULT NULL,
+  `calendario_json` LONGTEXT DEFAULT NULL,
   `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -160,7 +188,11 @@ CREATE TABLE `cga_training_courses` (
   `description_es` TEXT,
   `description_en` TEXT,
   `duration_hours` INT DEFAULT 0,
-  `modality` VARCHAR(50) DEFAULT 'online',
+  `duration_text` VARCHAR(150) DEFAULT '',
+  `dates_text` VARCHAR(150) DEFAULT '',
+  `target_es` VARCHAR(255) DEFAULT '',
+  `target_en` VARCHAR(255) DEFAULT '',
+  `modality` VARCHAR(150) DEFAULT 'online',
   `start_date` DATE DEFAULT NULL,
   `end_date` DATE DEFAULT NULL,
   `instructor_name` VARCHAR(255) DEFAULT '',
@@ -169,6 +201,7 @@ CREATE TABLE `cga_training_courses` (
   `price` DECIMAL(10,2) DEFAULT 0.00,
   `currency` VARCHAR(10) DEFAULT 'MXN',
   `image` VARCHAR(500) DEFAULT '',
+  `extra_data` LONGTEXT DEFAULT NULL,
   `is_active` TINYINT(1) DEFAULT 1,
   `sort_order` INT DEFAULT 0,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -177,6 +210,7 @@ CREATE TABLE `cga_training_courses` (
   KEY `idx_active` (`is_active`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+DROP TABLE IF EXISTS `cga_article_blocks`;
 DROP TABLE IF EXISTS `cga_articles`;
 CREATE TABLE `cga_articles` (
   `id` VARCHAR(191) NOT NULL PRIMARY KEY,
@@ -188,12 +222,30 @@ CREATE TABLE `cga_articles` (
   `excerpt_en` TEXT,
   `content_es` LONGTEXT,
   `content_en` LONGTEXT,
-  `category` VARCHAR(100) DEFAULT 'general',
+  `category` VARCHAR(100) DEFAULT 'noticias',
+  `category_es` VARCHAR(191) DEFAULT '',
+  `category_en` VARCHAR(191) DEFAULT '',
   `author_name` VARCHAR(255) DEFAULT 'Consejo Global Ambiental',
   `author_role` VARCHAR(255) DEFAULT '',
+  `author_role_en` VARCHAR(255) DEFAULT '',
   `author_img` VARCHAR(255) DEFAULT '',
   `hero_img` VARCHAR(500) DEFAULT '',
   `hero_png` VARCHAR(255) DEFAULT '',
+  `card_style` VARCHAR(50) DEFAULT 'classic',
+  `detail_layout` VARCHAR(50) DEFAULT 'classic',
+  `hero_style` VARCHAR(50) DEFAULT 'solid-beige',
+  `hero_png_position` VARCHAR(20) DEFAULT 'right',
+  `hero_png_size` VARCHAR(20) DEFAULT 'md',
+  `hero_png_opacity` DECIMAL(4,2) DEFAULT 0.85,
+  `hero_png_has_beige_overlay` TINYINT(1) DEFAULT 0,
+  `hero_png_overlay_opacity` DECIMAL(4,2) DEFAULT 0.25,
+  `hero_bg_image` VARCHAR(500) DEFAULT '',
+  `hero_bg_opacity` DECIMAL(4,2) DEFAULT 0.30,
+  `hero_bg_overlay_opacity` DECIMAL(4,2) DEFAULT 0.90,
+  `display_date` VARCHAR(100) DEFAULT '',
+  `external_url` VARCHAR(500) DEFAULT '',
+  `doi` VARCHAR(255) DEFAULT '',
+  `journal` VARCHAR(255) DEFAULT '',
   `read_time_minutes` INT DEFAULT 5,
   `tags` VARCHAR(255) DEFAULT '',
   `status` VARCHAR(50) DEFAULT 'published',
@@ -202,6 +254,17 @@ CREATE TABLE `cga_articles` (
   `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   KEY `idx_category` (`category`),
   KEY `idx_status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `cga_article_blocks` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `article_id` VARCHAR(191) NOT NULL,
+  `block_id` VARCHAR(191) DEFAULT '',
+  `block_type` VARCHAR(50) NOT NULL,
+  `block_payload` LONGTEXT NOT NULL,
+  `sort_order` INT DEFAULT 0,
+  KEY `idx_article_id` (`article_id`),
+  CONSTRAINT `fk_art_blocks` FOREIGN KEY (`article_id`) REFERENCES `cga_articles` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 DROP TABLE IF EXISTS `cga_applications`;
@@ -214,9 +277,11 @@ CREATE TABLE `cga_applications` (
   `phone` VARCHAR(100) DEFAULT '',
   `organization` VARCHAR(255) DEFAULT '',
   `country` VARCHAR(100) DEFAULT '',
+  `scholarship` VARCHAR(50) DEFAULT 'no',
   `motivation` TEXT,
-  `status` VARCHAR(50) DEFAULT 'pending',
+  `status` VARCHAR(50) DEFAULT 'Pendiente',
   `notes` TEXT,
+  `display_date` VARCHAR(100) DEFAULT '',
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   KEY `idx_status` (`status`),

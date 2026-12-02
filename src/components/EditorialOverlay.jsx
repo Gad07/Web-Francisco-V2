@@ -597,7 +597,7 @@ export default function EditorialOverlay({
 
           const texts = b.marqueeTexts && b.marqueeTexts.length > 0
             ? b.marqueeTexts
-            : [b.message || 'Consejo Global Ambiental · Plataforma Institucional'];
+            : [typeof b.message === 'object' ? (b.message[lang] || b.message.es || '') : (b.message || 'Consejo Global Ambiental · Plataforma Institucional')];
 
           const images = b.marqueeImages && b.marqueeImages.length > 0
             ? b.marqueeImages
@@ -680,7 +680,11 @@ export default function EditorialOverlay({
                         to={b.ctaLink}
                         className="inline-flex items-center gap-1.5 font-bold text-xs uppercase tracking-wider underline hover:opacity-80 transition-opacity whitespace-nowrap"
                       >
-                        <span>{b.ctaText || 'Ver más'}</span>
+                        <span>
+                          {typeof b.ctaText === 'object'
+                            ? (b.ctaText[lang] || b.ctaText.es || '')
+                            : (b.ctaText || t({ es: 'Ver más', en: 'Learn more' }))}
+                        </span>
                         <ArrowRight className="w-3.5 h-3.5" />
                       </Link>
                     )}

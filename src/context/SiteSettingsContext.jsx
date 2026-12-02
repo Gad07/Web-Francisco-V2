@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
 import { DEFAULT_GOVERNANCE_MEMBERS } from '../data/governanceData.js';
 import { fetchAllDbData, saveDbCollection } from '../utils/api.js';
 
@@ -309,8 +309,8 @@ export function SiteSettingsProvider({ children }) {
       const stored = localStorage.getItem(POPUPS_STORAGE_KEY);
       if (stored) {
         const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          return sanitizeGovernanceMembers(parsed);
+        if (Array.isArray(parsed)) {
+          return parsed;
         }
       }
       return INITIAL_POPUPS_LIST;
@@ -381,7 +381,7 @@ export function SiteSettingsProvider({ children }) {
       if (stored) {
         const parsed = JSON.parse(stored);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          return sanitizeGovernanceMembers(parsed);
+          return sanitizeAlliancesList(parsed);
         }
       }
       return DEFAULT_ALLIANCES_LIST;
@@ -405,6 +405,19 @@ export function SiteSettingsProvider({ children }) {
     }
   });
 
+  const popupsRef = useRef(popups);
+  popupsRef.current = popups;
+  const siteSettingsRef = useRef(siteSettings);
+  siteSettingsRef.current = siteSettings;
+  const trainingDataRef = useRef(trainingData);
+  trainingDataRef.current = trainingData;
+  const applicationsRef = useRef(applications);
+  applicationsRef.current = applications;
+  const alliancesRef = useRef(alliances);
+  alliancesRef.current = alliances;
+  const governanceRef = useRef(governanceMembers);
+  governanceRef.current = governanceMembers;
+
   // Sincronización inicial automática desde MySQL en Hostinger
   useEffect(() => {
     let isMounted = true;
@@ -412,26 +425,59 @@ export function SiteSettingsProvider({ children }) {
       if (!isMounted || !dbData || !dbData.success) return;
 
       if (dbData.siteSettings) {
-        setSiteSettings((prev) => ({ ...prev, ...dbData.siteSettings }));
-        try { localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(dbData.siteSettings)); } catch {}
+        const mergedSettings = {
+          ...DEFAULT_SETTINGS,
+          ...dbData.siteSettings,
+          banner: {
+            ...DEFAULT_SETTINGS.banner,
+            ...(dbData.siteSettings.banner || {}),
+          },
+        };
+        siteSettingsRef.current = mergedSettings;
+        setSiteSettings(mergedSettings);
+        try { localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(mergedSettings)); } catch {}
       }
       if (Array.isArray(dbData.alliances)) {
-        setAlliances(dbData.alliances);
-        try { localStorage.setItem(ALLIANCES_STORAGE_KEY, JSON.stringify(dbData.alliances)); } catch {}
+        const cleanedAlliances = sanitizeAlliancesList(dbData.alliances);
+        alliancesRef.current = cleanedAlliances;
+        setAlliances(cleanedAlliances);
+        try { localStorage.setItem(ALLIANCES_STORAGE_KEY, JSON.stringify(cleanedAlliances)); } catch {}
       }
       if (Array.isArray(dbData.governanceMembers)) {
-        setGovernanceMembers(sanitizeGovernanceMembers(dbData.governanceMembers));
-        try { localStorage.setItem(GOVERNANCE_STORAGE_KEY, JSON.stringify(dbData.governanceMembers)); } catch {}
+        const cleanedGov = sanitizeGovernanceMembers(dbData.governanceMembers);
+        governanceRef.current = cleanedGov;
+        setGovernanceMembers(cleanedGov);
+        try { localStorage.setItem(GOVERNANCE_STORAGE_KEY, JSON.stringify(cleanedGov)); } catch {}
       }
       if (Array.isArray(dbData.popups)) {
+        popupsRef.current = dbData.popups;
         setPopups(dbData.popups);
         try { localStorage.setItem(POPUPS_STORAGE_KEY, JSON.stringify(dbData.popups)); } catch {}
       }
       if (dbData.trainingData && typeof dbData.trainingData === 'object') {
-        setTrainingData((prev) => ({ ...prev, ...dbData.trainingData }));
-        try { localStorage.setItem(TRAINING_STORAGE_KEY, JSON.stringify(dbData.trainingData)); } catch {}
+        const td = dbData.trainingData;
+        const mergedTraining = {
+          ...DEFAULT_TRAINING_DATA,
+          ...td,
+          stats: Array.isArray(td.stats) ? td.stats : [],
+          diplomados: Array.isArray(td.diplomados) ? td.diplomados : [],
+          cursos: Array.isArray(td.cursos) ? td.cursos : [],
+          webinars: Array.isArray(td.webinars) ? td.webinars : [],
+          especialistas: Array.isArray(td.especialistas) ? td.especialistas : [],
+          organizaciones: {
+            ...DEFAULT_TRAINING_DATA.organizaciones,
+            ...(td.organizaciones || {}),
+            programs: Array.isArray(td.organizaciones?.programs) ? td.organizaciones.programs : [],
+            benefits: Array.isArray(td.organizaciones?.benefits) ? td.organizaciones.benefits : [],
+          },
+          calendario: Array.isArray(td.calendario) ? td.calendario : [],
+        };
+        trainingDataRef.current = mergedTraining;
+        setTrainingData(mergedTraining);
+        try { localStorage.setItem(TRAINING_STORAGE_KEY, JSON.stringify(mergedTraining)); } catch {}
       }
       if (Array.isArray(dbData.applications)) {
+        applicationsRef.current = dbData.applications;
         setApplications(dbData.applications);
         try { localStorage.setItem(APPLICATIONS_STORAGE_KEY, JSON.stringify(dbData.applications)); } catch {}
       }
@@ -465,70 +511,71 @@ export function SiteSettingsProvider({ children }) {
 
   // ─── GESTIÓN DE POP-UPS (CRUD + TOGGLE + DUPLICAR) ───
   const savePopup = (popupData) => {
-    setPopups((prev) => {
-      const idx = prev.findIndex((p) => p.id === popupData.id);
-      let updated;
-      if (idx >= 0) {
-        updated = [...prev];
-        updated[idx] = { ...updated[idx], ...popupData };
-      } else {
-        updated = [popupData, ...prev];
-      }
-      try { localStorage.setItem(POPUPS_STORAGE_KEY, JSON.stringify(updated)); } catch {}
-      saveDbCollection('popups', updated);
-      return updated;
-    });
+    const prev = popupsRef.current || [];
+    const idx = prev.findIndex((p) => p.id === popupData.id);
+    let updated;
+    if (idx >= 0) {
+      updated = [...prev];
+      updated[idx] = { ...updated[idx], ...popupData };
+    } else {
+      updated = [popupData, ...prev];
+    }
+    popupsRef.current = updated;
+    setPopups(updated);
+    try { localStorage.setItem(POPUPS_STORAGE_KEY, JSON.stringify(updated)); } catch {}
+    return saveDbCollection('popups', updated);
   };
 
   const togglePopupStatus = (id, targetState = null) => {
-    setPopups((prev) => {
-      const updated = prev.map((p) => {
-        if (p.id === id) {
-          const newState = targetState !== null ? targetState : !p.enabled;
-          return { ...p, enabled: newState };
-        }
-        return p;
-      });
-      try { localStorage.setItem(POPUPS_STORAGE_KEY, JSON.stringify(updated)); } catch {}
-      saveDbCollection('popups', updated);
-      return updated;
+    const prev = popupsRef.current || [];
+    const updated = prev.map((p) => {
+      if (p.id === id) {
+        const newState = targetState !== null ? targetState : !p.enabled;
+        return { ...p, enabled: newState };
+      }
+      return p;
     });
+    popupsRef.current = updated;
+    setPopups(updated);
+    try { localStorage.setItem(POPUPS_STORAGE_KEY, JSON.stringify(updated)); } catch {}
+    return saveDbCollection('popups', updated);
   };
 
   const deletePopup = (id) => {
-    setPopups((prev) => {
-      const updated = prev.filter((p) => p.id !== id);
-      try { localStorage.setItem(POPUPS_STORAGE_KEY, JSON.stringify(updated)); } catch {}
-      saveDbCollection('popups', updated);
-      return updated;
-    });
+    const prev = popupsRef.current || [];
+    const updated = prev.filter((p) => p.id !== id);
+    popupsRef.current = updated;
+    setPopups(updated);
+    try { localStorage.setItem(POPUPS_STORAGE_KEY, JSON.stringify(updated)); } catch {}
+    return saveDbCollection('popups', updated);
   };
 
   const duplicatePopup = (id) => {
-    const orig = popups.find((p) => p.id === id);
-    if (!orig) return;
+    const prev = popupsRef.current || [];
+    const orig = prev.find((p) => p.id === id);
+    if (!orig) return Promise.resolve({ ok: false });
     const duplicated = {
       ...JSON.parse(JSON.stringify(orig)),
       id: `popup-${Date.now()}`,
       name: `[Copia] ${orig.name}`,
       enabled: false,
     };
-    setPopups((prev) => {
-      const updated = [duplicated, ...prev];
-      try { localStorage.setItem(POPUPS_STORAGE_KEY, JSON.stringify(updated)); } catch {}
-      saveDbCollection('popups', updated);
-      return updated;
-    });
+    const updated = [duplicated, ...prev];
+    popupsRef.current = updated;
+    setPopups(updated);
+    try { localStorage.setItem(POPUPS_STORAGE_KEY, JSON.stringify(updated)); } catch {}
+    return saveDbCollection('popups', updated);
   };
 
   const resetPopupsToDefaults = () => {
+    popupsRef.current = INITIAL_POPUPS_LIST;
     setPopups(INITIAL_POPUPS_LIST);
     try { localStorage.setItem(POPUPS_STORAGE_KEY, JSON.stringify(INITIAL_POPUPS_LIST)); } catch {}
-    saveDbCollection('popups', INITIAL_POPUPS_LIST);
+    return saveDbCollection('popups', INITIAL_POPUPS_LIST);
   };
 
   // Helper para obtener el pop-up activo en una ruta específica
-  const getActivePopupForRoute = (currentPathname) => {
+  const getActivePopupForRoute = useCallback((currentPathname) => {
     const enabledPopups = popups.filter((p) => p.enabled);
     if (enabledPopups.length === 0) return null;
 
@@ -545,27 +592,27 @@ export function SiteSettingsProvider({ children }) {
     // 3. Fallback: Pop-up global ('all')
     const globalMatch = enabledPopups.find((p) => p.targetRoute === 'all');
     return globalMatch || null;
-  };
+  }, [popups]);
 
   const updateBanner = (bannerData) => {
-    setSiteSettings((prev) => {
-      const updated = {
-        ...prev,
-        banner: { ...prev.banner, ...bannerData },
-      };
-      try { localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(updated)); } catch {}
-      saveDbCollection('settings', updated);
-      return updated;
-    });
+    const prev = siteSettingsRef.current || DEFAULT_SETTINGS;
+    const updated = {
+      ...prev,
+      banner: { ...prev.banner, ...bannerData },
+    };
+    siteSettingsRef.current = updated;
+    setSiteSettings(updated);
+    try { localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(updated)); } catch {}
+    return saveDbCollection('settings', updated);
   };
 
   const updateTrainingData = (updater) => {
-    setTrainingData((prev) => {
-      const updated = typeof updater === 'function' ? updater(prev) : { ...prev, ...updater };
-      try { localStorage.setItem(TRAINING_STORAGE_KEY, JSON.stringify(updated)); } catch {}
-      saveDbCollection('training', updated);
-      return updated;
-    });
+    const prev = trainingDataRef.current || DEFAULT_TRAINING_DATA;
+    const updated = typeof updater === 'function' ? updater(prev) : { ...prev, ...updater };
+    trainingDataRef.current = updated;
+    setTrainingData(updated);
+    try { localStorage.setItem(TRAINING_STORAGE_KEY, JSON.stringify(updated)); } catch {}
+    return saveDbCollection('training', updated);
   };
 
   const addApplication = (app) => {
@@ -575,94 +622,96 @@ export function SiteSettingsProvider({ children }) {
       date: new Date().toLocaleDateString('es-ES', { day: '2-digit', month: 'long', year: 'numeric' }),
       status: 'Pendiente',
     };
-    setApplications((prev) => {
-      const updated = [newApp, ...prev];
-      try { localStorage.setItem(APPLICATIONS_STORAGE_KEY, JSON.stringify(updated)); } catch {}
-      saveDbCollection('applications', updated);
-      return updated;
-    });
+    const prev = applicationsRef.current || [];
+    const updated = [newApp, ...prev];
+    applicationsRef.current = updated;
+    setApplications(updated);
+    try { localStorage.setItem(APPLICATIONS_STORAGE_KEY, JSON.stringify(updated)); } catch {}
+    return saveDbCollection('applications', updated);
   };
 
   const updateApplicationStatus = (id, newStatus) => {
-    setApplications((prev) => {
-      const updated = prev.map((a) => (a.id === id ? { ...a, status: newStatus } : a));
-      try { localStorage.setItem(APPLICATIONS_STORAGE_KEY, JSON.stringify(updated)); } catch {}
-      saveDbCollection('applications', updated);
-      return updated;
-    });
+    const prev = applicationsRef.current || [];
+    const updated = prev.map((a) => (a.id === id ? { ...a, status: newStatus } : a));
+    applicationsRef.current = updated;
+    setApplications(updated);
+    try { localStorage.setItem(APPLICATIONS_STORAGE_KEY, JSON.stringify(updated)); } catch {}
+    return saveDbCollection('applications', updated);
   };
 
   const deleteApplication = (id) => {
-    setApplications((prev) => {
-      const updated = prev.filter((a) => a.id !== id);
-      try { localStorage.setItem(APPLICATIONS_STORAGE_KEY, JSON.stringify(updated)); } catch {}
-      saveDbCollection('applications', updated);
-      return updated;
-    });
+    const prev = applicationsRef.current || [];
+    const updated = prev.filter((a) => a.id !== id);
+    applicationsRef.current = updated;
+    setApplications(updated);
+    try { localStorage.setItem(APPLICATIONS_STORAGE_KEY, JSON.stringify(updated)); } catch {}
+    return saveDbCollection('applications', updated);
   };
 
   // ─── GESTIÓN DE ALIADOS INSTITUCIONALES ───
   const saveAlliance = (allianceData) => {
-    setAlliances((prev) => {
-      const idx = prev.findIndex((a) => a.id === allianceData.id);
-      let updated;
-      if (idx >= 0) {
-        updated = [...prev];
-        updated[idx] = { ...updated[idx], ...allianceData };
-      } else {
-        updated = [...prev, allianceData];
-      }
-      try { localStorage.setItem(ALLIANCES_STORAGE_KEY, JSON.stringify(updated)); } catch {}
-      saveDbCollection('alliances', updated);
-      return updated;
-    });
+    const prev = alliancesRef.current || [];
+    const idx = prev.findIndex((a) => a.id === allianceData.id);
+    let updated;
+    if (idx >= 0) {
+      updated = [...prev];
+      updated[idx] = { ...updated[idx], ...allianceData };
+    } else {
+      updated = [...prev, allianceData];
+    }
+    alliancesRef.current = updated;
+    setAlliances(updated);
+    try { localStorage.setItem(ALLIANCES_STORAGE_KEY, JSON.stringify(updated)); } catch {}
+    return saveDbCollection('alliances', updated);
   };
 
   const deleteAlliance = (id) => {
-    setAlliances((prev) => {
-      const updated = prev.filter((a) => a.id !== id);
-      try { localStorage.setItem(ALLIANCES_STORAGE_KEY, JSON.stringify(updated)); } catch {}
-      saveDbCollection('alliances', updated);
-      return updated;
-    });
+    const prev = alliancesRef.current || [];
+    const updated = prev.filter((a) => a.id !== id);
+    alliancesRef.current = updated;
+    setAlliances(updated);
+    try { localStorage.setItem(ALLIANCES_STORAGE_KEY, JSON.stringify(updated)); } catch {}
+    return saveDbCollection('alliances', updated);
   };
 
   const resetAlliancesToDefaults = () => {
+    alliancesRef.current = DEFAULT_ALLIANCES_LIST;
     setAlliances(DEFAULT_ALLIANCES_LIST);
     try { localStorage.setItem(ALLIANCES_STORAGE_KEY, JSON.stringify(DEFAULT_ALLIANCES_LIST)); } catch {}
-    saveDbCollection('alliances', DEFAULT_ALLIANCES_LIST);
+    return saveDbCollection('alliances', DEFAULT_ALLIANCES_LIST);
   };
 
   // ─── GESTIÓN DE CUERPO DE GOBERNANZA ───
   const saveGovernanceMember = (memberData) => {
-    setGovernanceMembers((prev) => {
-      const idx = prev.findIndex((m) => m.id === memberData.id);
-      let updated;
-      if (idx >= 0) {
-        updated = [...prev];
-        updated[idx] = { ...updated[idx], ...memberData };
-      } else {
-        updated = [...prev, memberData];
-      }
-      try { localStorage.setItem(GOVERNANCE_STORAGE_KEY, JSON.stringify(updated)); } catch {}
-      saveDbCollection('governance', updated);
-      return updated;
-    });
+    const prev = governanceRef.current || [];
+    const idx = prev.findIndex((m) => m.id === memberData.id);
+    let updated;
+    if (idx >= 0) {
+      updated = [...prev];
+      updated[idx] = { ...updated[idx], ...memberData };
+    } else {
+      updated = [...prev, memberData];
+    }
+    governanceRef.current = updated;
+    setGovernanceMembers(updated);
+    try { localStorage.setItem(GOVERNANCE_STORAGE_KEY, JSON.stringify(updated)); } catch {}
+    return saveDbCollection('governance', updated);
   };
 
   const deleteGovernanceMember = (id) => {
-    setGovernanceMembers((prev) => {
-      const updated = prev.filter((m) => m.id !== id);
-      try { localStorage.setItem(GOVERNANCE_STORAGE_KEY, JSON.stringify(updated)); } catch {}
-      saveDbCollection('governance', updated);
-      return updated;
-    });
+    const prev = governanceRef.current || [];
+    const updated = prev.filter((m) => m.id !== id);
+    governanceRef.current = updated;
+    setGovernanceMembers(updated);
+    try { localStorage.setItem(GOVERNANCE_STORAGE_KEY, JSON.stringify(updated)); } catch {}
+    return saveDbCollection('governance', updated);
   };
 
   const resetGovernanceToDefaults = () => {
+    governanceRef.current = DEFAULT_GOVERNANCE_MEMBERS;
     setGovernanceMembers(DEFAULT_GOVERNANCE_MEMBERS);
     try { localStorage.setItem(GOVERNANCE_STORAGE_KEY, JSON.stringify(DEFAULT_GOVERNANCE_MEMBERS)); } catch {}
-    saveDbCollection('governance', DEFAULT_GOVERNANCE_MEMBERS);
+    return saveDbCollection('governance', DEFAULT_GOVERNANCE_MEMBERS);
   };
 
 

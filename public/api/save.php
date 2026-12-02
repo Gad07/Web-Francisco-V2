@@ -4,7 +4,7 @@
  * CONSEJO GLOBAL AMBIENTAL (CGA) — ENDPOINT RELACIONAL DE GUARDADO (MYSQL)
  * ==============================================================================
  * Persiste los datos desde el panel de administración en tablas relacionales puras
- * (100% columnas estructuradas, SIN almacenamiento de datos en JSONs).
+ * en Hostinger, migrando columnas nuevas automáticamente antes de la transacción.
  */
 
 require_once __DIR__ . '/config.php';
@@ -28,8 +28,187 @@ if (empty($collection) || $data === null) {
     jsonResponse(['success' => false, 'error' => 'Faltan parámetros obligatorios: collection y data.'], 400);
 }
 
-
 $pdo = getDb();
+
+function ensureColumn($pdo, $table, $col, $def) {
+    try {
+        $stmt = $pdo->query("SHOW COLUMNS FROM `$table` LIKE " . $pdo->quote($col));
+        if (!$stmt || !$stmt->fetch()) {
+            $pdo->exec("ALTER TABLE `$table` ADD COLUMN `$col` $def");
+        }
+    } catch (Exception $e) {
+        // Ignorar si la tabla aún no existe o la columna ya existe
+    }
+}
+
+function extractBilingual($val, $defaultEs = '') {
+    if (is_array($val)) {
+        return [
+            'es' => isset($val['es']) ? (string)$val['es'] : $defaultEs,
+            'en' => isset($val['en']) ? (string)$val['en'] : ''
+        ];
+    }
+    if ($val === null) {
+        return ['es' => $defaultEs, 'en' => ''];
+    }
+    return ['es' => (string)$val, 'en' => ''];
+}
+
+function parsePublishedAt($raw) {
+    if (empty($raw) || !is_string($raw)) {
+        return date('Y-m-d H:i:s');
+    }
+    $raw = trim($raw);
+    if (preg_match('/^\d{4}-\d{2}-\d{2}(\s+\d{2}:\d{2}:\d{2})?$/', $raw)) {
+        return strlen($raw) === 10 ? ($raw . ' 00:00:00') : $raw;
+    }
+    $months = [
+        'enero' => '01', 'febrero' => '02', 'marzo' => '03', 'abril' => '04',
+        'mayo' => '05', 'junio' => '06', 'julio' => '07', 'agosto' => '08',
+        'septiembre' => '09', 'octubre' => '10', 'noviembre' => '11', 'diciembre' => '12',
+        'january' => '01', 'february' => '02', 'march' => '03', 'april' => '04',
+        'may' => '05', 'june' => '06', 'july' => '07', 'august' => '08',
+        'september' => '09', 'october' => '10', 'november' => '11', 'december' => '12',
+    ];
+    $lower = mb_strtolower($raw, 'UTF-8');
+    if (preg_match('/(\d{1,2})\s+(?:de\s+)?([a-záéíóú]+)\s+(?:de\s+)?(\d{4})/u', $lower, $m)) {
+        $day = str_pad($m[1], 2, '0', STR_PAD_LEFT);
+        $mon = $months[$m[2]] ?? '01';
+        return "{$m[3]}-{$mon}-{$day} 00:00:00";
+    }
+    $ts = strtotime($raw);
+    return $ts ? date('Y-m-d H:i:s', $ts) : date('Y-m-d H:i:s');
+}
+
+function extractBlocksText($blocks, $lang = 'es') {
+    if (!is_array($blocks)) return '';
+    $parts = [];
+    foreach ($blocks as $b) {
+        if (!is_array($b)) continue;
+        $type = $b['type'] ?? '';
+        if (in_array($type, ['paragraph', 'heading', 'quote', 'callout'])) {
+            $txt = extractBilingual($b['text'] ?? '');
+            $val = $txt[$lang] ?: ($lang === 'es' ? '' : $txt['es']);
+            if (!empty($val)) $parts[] = $val;
+        } elseif ($type === 'keyPoints' && !empty($b['items']) && is_array($b['items'])) {
+            foreach ($b['items'] as $it) {
+                $txt = extractBilingual($it);
+                if (!empty($txt[$lang])) $parts[] = '• ' . $txt[$lang];
+            }
+        } elseif ($type === 'columns' && !empty($b['columns']) && is_array($b['columns'])) {
+            foreach ($b['columns'] as $col) {
+                if (!is_array($col)) continue;
+                $t = extractBilingual($col['title'] ?? '');
+                $d = extractBilingual($col['text'] ?? '');
+                if (!empty($t[$lang])) $parts[] = $t[$lang];
+                if (!empty($d[$lang])) $parts[] = $d[$lang];
+            }
+        }
+    }
+    return implode("\n\n", $parts);
+}
+
+// ── MIGRACIONES DDL SEGURAS ANTES DE INICIAR TRANSACCIÓN ──
+try {
+    if ($collection === 'settings') {
+        ensureColumn($pdo, 'cga_site_settings', 'banner_message_en', "VARCHAR(500) DEFAULT ''");
+        ensureColumn($pdo, 'cga_site_settings', 'banner_cta_text_en', "VARCHAR(100) DEFAULT ''");
+        ensureColumn($pdo, 'cga_marquee_texts', 'text_content_en', "VARCHAR(255) DEFAULT ''");
+        ensureColumn($pdo, 'cga_marquee_images', 'crop_position', "VARCHAR(30) DEFAULT 'center'");
+    } elseif ($collection === 'alliances') {
+        ensureColumn($pdo, 'cga_alliances', 'tag_en', "VARCHAR(100) DEFAULT ''");
+    } elseif ($collection === 'governance') {
+        $colsToAdd = [
+            'num'       => "VARCHAR(50) DEFAULT ''",
+            'area_es'   => "VARCHAR(255) DEFAULT ''",
+            'area_en'   => "VARCHAR(255) DEFAULT ''",
+            'quote_es'  => "TEXT DEFAULT NULL",
+            'quote_en'  => "TEXT DEFAULT NULL",
+            'facebook'  => "VARCHAR(255) DEFAULT ''",
+            'instagram' => "VARCHAR(255) DEFAULT ''",
+            'twitter'   => "VARCHAR(255) DEFAULT ''"
+        ];
+        foreach ($colsToAdd as $col => $def) {
+            ensureColumn($pdo, 'cga_governance', $col, $def);
+        }
+    } elseif ($collection === 'popups') {
+        $popupCols = [
+            'title_en'                 => "VARCHAR(255) DEFAULT ''",
+            'subtitle_en'              => "VARCHAR(255) DEFAULT ''",
+            'message_en'               => "TEXT DEFAULT NULL",
+            'highlight_badge_en'       => "VARCHAR(100) DEFAULT ''",
+            'cta_text_en'              => "VARCHAR(100) DEFAULT ''",
+            'secondary_cta_text_en'    => "VARCHAR(100) DEFAULT ''",
+            'bg_type'                  => "VARCHAR(30) DEFAULT ''",
+            'bg_color'                 => "VARCHAR(30) DEFAULT ''",
+            'has_gradient'             => "TINYINT(1) DEFAULT 0",
+            'gradient_secondary_color' => "VARCHAR(30) DEFAULT ''",
+            'gradient_direction'       => "VARCHAR(20) DEFAULT 'to-b'",
+            'bg_image'                 => "VARCHAR(500) DEFAULT ''",
+            'bg_opacity'               => "INT DEFAULT 80",
+            'bg_filter'                => "VARCHAR(30) DEFAULT 'normal'",
+            'bg_overlay'               => "VARCHAR(30) DEFAULT 'dark'",
+            'element_position'         => "VARCHAR(30) DEFAULT 'bottom-right'",
+            'element_size'             => "VARCHAR(20) DEFAULT 'md'",
+            'element_opacity'          => "INT DEFAULT 30",
+            'element_filter'           => "VARCHAR(30) DEFAULT 'none'",
+            'sort_order'               => "INT DEFAULT 0"
+        ];
+        foreach ($popupCols as $col => $def) {
+            ensureColumn($pdo, 'cga_popups', $col, $def);
+        }
+    } elseif ($collection === 'articles') {
+        $artCols = [
+            'category_es'                 => "VARCHAR(191) DEFAULT ''",
+            'category_en'                 => "VARCHAR(191) DEFAULT ''",
+            'author_role_en'              => "VARCHAR(255) DEFAULT ''",
+            'card_style'                  => "VARCHAR(50) DEFAULT 'classic'",
+            'detail_layout'               => "VARCHAR(50) DEFAULT 'classic'",
+            'hero_style'                  => "VARCHAR(50) DEFAULT 'solid-beige'",
+            'hero_png_position'           => "VARCHAR(20) DEFAULT 'right'",
+            'hero_png_size'               => "VARCHAR(20) DEFAULT 'md'",
+            'hero_png_opacity'            => "DECIMAL(4,2) DEFAULT 0.85",
+            'hero_png_has_beige_overlay'  => "TINYINT(1) DEFAULT 0",
+            'hero_png_overlay_opacity'    => "DECIMAL(4,2) DEFAULT 0.25",
+            'hero_bg_image'               => "VARCHAR(500) DEFAULT ''",
+            'hero_bg_opacity'             => "DECIMAL(4,2) DEFAULT 0.30",
+            'hero_bg_overlay_opacity'     => "DECIMAL(4,2) DEFAULT 0.90",
+            'display_date'                => "VARCHAR(100) DEFAULT ''",
+            'external_url'                => "VARCHAR(500) DEFAULT ''",
+            'doi'                         => "VARCHAR(255) DEFAULT ''",
+            'journal'                     => "VARCHAR(255) DEFAULT ''"
+        ];
+        foreach ($artCols as $col => $def) {
+            ensureColumn($pdo, 'cga_articles', $col, $def);
+        }
+        $pdo->exec("
+            CREATE TABLE IF NOT EXISTS `cga_article_blocks` (
+              `id` INT AUTO_INCREMENT PRIMARY KEY,
+              `article_id` VARCHAR(191) NOT NULL,
+              `block_id` VARCHAR(191) DEFAULT '',
+              `block_type` VARCHAR(50) NOT NULL,
+              `block_payload` LONGTEXT NOT NULL,
+              `sort_order` INT DEFAULT 0,
+              KEY `idx_article_id` (`article_id`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ");
+    } elseif ($collection === 'training') {
+        ensureColumn($pdo, 'cga_training_org_section', 'stats_json', "LONGTEXT DEFAULT NULL");
+        ensureColumn($pdo, 'cga_training_org_section', 'programs_json', "LONGTEXT DEFAULT NULL");
+        ensureColumn($pdo, 'cga_training_org_section', 'benefits_json', "LONGTEXT DEFAULT NULL");
+        ensureColumn($pdo, 'cga_training_org_section', 'calendario_json', "LONGTEXT DEFAULT NULL");
+        ensureColumn($pdo, 'cga_training_courses', 'duration_text', "VARCHAR(150) DEFAULT ''");
+        ensureColumn($pdo, 'cga_training_courses', 'dates_text', "VARCHAR(150) DEFAULT ''");
+        ensureColumn($pdo, 'cga_training_courses', 'target_es', "VARCHAR(255) DEFAULT ''");
+        ensureColumn($pdo, 'cga_training_courses', 'target_en', "VARCHAR(255) DEFAULT ''");
+        ensureColumn($pdo, 'cga_training_courses', 'extra_data', "LONGTEXT DEFAULT NULL");
+    } elseif ($collection === 'applications') {
+        ensureColumn($pdo, 'cga_applications', 'scholarship', "VARCHAR(50) DEFAULT 'no'");
+        ensureColumn($pdo, 'cga_applications', 'display_date', "VARCHAR(100) DEFAULT ''");
+    }
+} catch (Exception $e) {
+    // Continuar incluso si alguna migración no es necesaria
+}
 
 try {
     $pdo->beginTransaction();
@@ -37,25 +216,28 @@ try {
     switch ($collection) {
         case 'settings':
             $banner = isset($data['banner']) ? $data['banner'] : $data;
-            
-            // 1. Guardar en cga_site_settings
+            $msg = extractBilingual($banner['message'] ?? '');
+            $cta = extractBilingual($banner['ctaText'] ?? 'Conocer más', 'Conocer más');
+
             $stmt = $pdo->prepare("
                 INSERT INTO `cga_site_settings` (
-                    `id`, `banner_enabled`, `banner_style`, `banner_message`, `banner_show_cta`,
-                    `banner_cta_text`, `banner_cta_link`, `banner_theme`, `banner_bg_color`, `banner_text_color`,
+                    `id`, `banner_enabled`, `banner_style`, `banner_message`, `banner_message_en`, `banner_show_cta`,
+                    `banner_cta_text`, `banner_cta_text_en`, `banner_cta_link`, `banner_theme`, `banner_bg_color`, `banner_text_color`,
                     `banner_gradient_enabled`, `banner_gradient_direction`, `banner_gradient_from`, `banner_gradient_to`,
                     `banner_marquee_speed`, `banner_image_height`
                 ) VALUES (
-                    1, :enabled, :style, :message, :show_cta,
-                    :cta_text, :cta_link, :theme, :bg_color, :text_color,
+                    1, :enabled, :style, :message, :message_en, :show_cta,
+                    :cta_text, :cta_text_en, :cta_link, :theme, :bg_color, :text_color,
                     :grad_enabled, :grad_dir, :grad_from, :grad_to,
                     :speed, :img_height
                 ) ON DUPLICATE KEY UPDATE
                     `banner_enabled` = :enabled_u,
                     `banner_style` = :style_u,
                     `banner_message` = :message_u,
+                    `banner_message_en` = :message_en_u,
                     `banner_show_cta` = :show_cta_u,
                     `banner_cta_text` = :cta_text_u,
+                    `banner_cta_text_en` = :cta_text_en_u,
                     `banner_cta_link` = :cta_link_u,
                     `banner_theme` = :theme_u,
                     `banner_bg_color` = :bg_color_u,
@@ -70,9 +252,7 @@ try {
 
             $enabled = !empty($banner['enabled']) ? 1 : 0;
             $style = $banner['bannerStyle'] ?? 'static';
-            $message = $banner['message'] ?? '';
             $showCta = !empty($banner['showCta']) ? 1 : 0;
-            $ctaText = $banner['ctaText'] ?? 'Conocer más';
             $ctaLink = $banner['ctaLink'] ?? '/contacto';
             $theme = $banner['theme'] ?? 'moss';
             $bgColor = $banner['bgColor'] ?? '#4a5a22';
@@ -85,36 +265,36 @@ try {
             $imgHeight = (int)($banner['imageHeight'] ?? 72);
 
             $stmt->execute([
-                ':enabled' => $enabled, ':style' => $style, ':message' => $message, ':show_cta' => $showCta,
-                ':cta_text' => $ctaText, ':cta_link' => $ctaLink, ':theme' => $theme, ':bg_color' => $bgColor, ':text_color' => $textColor,
+                ':enabled' => $enabled, ':style' => $style, ':message' => $msg['es'], ':message_en' => $msg['en'], ':show_cta' => $showCta,
+                ':cta_text' => $cta['es'], ':cta_text_en' => $cta['en'], ':cta_link' => $ctaLink, ':theme' => $theme, ':bg_color' => $bgColor, ':text_color' => $textColor,
                 ':grad_enabled' => $gradEnabled, ':grad_dir' => $gradDir, ':grad_from' => $gradFrom, ':grad_to' => $gradTo,
                 ':speed' => $speed, ':img_height' => $imgHeight,
-                ':enabled_u' => $enabled, ':style_u' => $style, ':message_u' => $message, ':show_cta_u' => $showCta,
-                ':cta_text_u' => $ctaText, ':cta_link_u' => $ctaLink, ':theme_u' => $theme, ':bg_color_u' => $bgColor, ':text_color_u' => $textColor,
+                ':enabled_u' => $enabled, ':style_u' => $style, ':message_u' => $msg['es'], ':message_en_u' => $msg['en'], ':show_cta_u' => $showCta,
+                ':cta_text_u' => $cta['es'], ':cta_text_en_u' => $cta['en'], ':cta_link_u' => $ctaLink, ':theme_u' => $theme, ':bg_color_u' => $bgColor, ':text_color_u' => $textColor,
                 ':grad_enabled_u' => $gradEnabled, ':grad_dir_u' => $gradDir, ':grad_from_u' => $gradFrom, ':grad_to_u' => $gradTo,
                 ':speed_u' => $speed, ':img_height_u' => $imgHeight
             ]);
 
-            // 2. Guardar marqueeTexts
             if (isset($banner['marqueeTexts']) && is_array($banner['marqueeTexts'])) {
                 $pdo->exec("DELETE FROM `cga_marquee_texts`");
-                $textIns = $pdo->prepare("INSERT INTO `cga_marquee_texts` (`text_content`, `sort_order`) VALUES (:text, :sort)");
+                $textIns = $pdo->prepare("INSERT INTO `cga_marquee_texts` (`text_content`, `text_content_en`, `sort_order`) VALUES (:text, :text_en, :sort)");
                 foreach ($banner['marqueeTexts'] as $idx => $t) {
-                    if (is_string($t) && trim($t) !== '') {
-                        $textIns->execute([':text' => trim($t), ':sort' => $idx]);
+                    $mt = extractBilingual($t);
+                    if (trim($mt['es']) !== '') {
+                        $textIns->execute([':text' => trim($mt['es']), ':text_en' => trim($mt['en']), ':sort' => $idx]);
                     }
                 }
             }
 
-            // 3. Guardar marqueeImages
             if (isset($banner['marqueeImages']) && is_array($banner['marqueeImages'])) {
                 $pdo->exec("DELETE FROM `cga_marquee_images`");
-                $imgIns = $pdo->prepare("INSERT INTO `cga_marquee_images` (`image_url`, `link_url`, `sort_order`) VALUES (:url, :link, :sort)");
+                $imgIns = $pdo->prepare("INSERT INTO `cga_marquee_images` (`image_url`, `link_url`, `crop_position`, `sort_order`) VALUES (:url, :link, :pos, :sort)");
                 foreach ($banner['marqueeImages'] as $idx => $img) {
                     $url = is_array($img) ? ($img['url'] ?? '') : (is_string($img) ? $img : '');
                     $link = is_array($img) ? ($img['link'] ?? '') : '';
+                    $pos = is_array($img) ? ($img['position'] ?? 'center') : 'center';
                     if (!empty($url)) {
-                        $imgIns->execute([':url' => $url, ':link' => $link, ':sort' => $idx]);
+                        $imgIns->execute([':url' => $url, ':link' => $link, ':pos' => $pos, ':sort' => $idx]);
                     }
                 }
             }
@@ -126,18 +306,17 @@ try {
                 $insert = $pdo->prepare("
                     INSERT INTO `cga_alliances` (
                         `id`, `name`, `short_name`, `acronym`, `type`, `scope_es`, `scope_en`,
-                        `role_es`, `role_en`, `tag`, `logo`, `website`, `sort_order`
+                        `role_es`, `role_en`, `tag`, `tag_en`, `logo`, `website`, `sort_order`
                     ) VALUES (
                         :id, :name, :short_name, :acronym, :type, :scope_es, :scope_en,
-                        :role_es, :role_en, :tag, :logo, :website, :sort
+                        :role_es, :role_en, :tag, :tag_en, :logo, :website, :sort
                     )
                 ");
 
                 foreach ($data as $i => $item) {
-                    $scopeEs = is_array($item['scope'] ?? null) ? ($item['scope']['es'] ?? '') : ($item['scope'] ?? '');
-                    $scopeEn = is_array($item['scope'] ?? null) ? ($item['scope']['en'] ?? '') : '';
-                    $roleEs = is_array($item['role'] ?? null) ? ($item['role']['es'] ?? '') : ($item['role'] ?? '');
-                    $roleEn = is_array($item['role'] ?? null) ? ($item['role']['en'] ?? '') : '';
+                    $scope = extractBilingual($item['scope'] ?? '');
+                    $role = extractBilingual($item['role'] ?? '');
+                    $tag = extractBilingual($item['tag'] ?? '');
 
                     $insert->execute([
                         ':id'         => $item['id'] ?? ('alliance-' . ($i + 1)),
@@ -145,11 +324,12 @@ try {
                         ':short_name' => $item['shortName'] ?? '',
                         ':acronym'    => $item['acronym'] ?? '',
                         ':type'       => $item['type'] ?? 'multilateral',
-                        ':scope_es'   => $scopeEs,
-                        ':scope_en'   => $scopeEn,
-                        ':role_es'    => $roleEs,
-                        ':role_en'    => $roleEn,
-                        ':tag'        => $item['tag'] ?? '',
+                        ':scope_es'   => $scope['es'],
+                        ':scope_en'   => $scope['en'],
+                        ':role_es'    => $role['es'],
+                        ':role_en'    => $role['en'],
+                        ':tag'        => $tag['es'],
+                        ':tag_en'     => $tag['en'],
                         ':logo'       => $item['logo'] ?? '',
                         ':website'    => $item['website'] ?? '',
                         ':sort'       => $i
@@ -160,25 +340,6 @@ try {
 
         case 'governance':
             if (is_array($data)) {
-                // Asegurar que las columnas extendidas existan en cga_governance
-                $colsToAdd = [
-                    'num'       => "VARCHAR(50) DEFAULT ''",
-                    'area_es'   => "VARCHAR(255) DEFAULT ''",
-                    'area_en'   => "VARCHAR(255) DEFAULT ''",
-                    'quote_es'  => "TEXT DEFAULT NULL",
-                    'quote_en'  => "TEXT DEFAULT NULL",
-                    'facebook'  => "VARCHAR(255) DEFAULT ''",
-                    'instagram' => "VARCHAR(255) DEFAULT ''",
-                    'twitter'   => "VARCHAR(255) DEFAULT ''"
-                ];
-                foreach ($colsToAdd as $col => $def) {
-                    try {
-                        $pdo->exec("ALTER TABLE `cga_governance` ADD COLUMN `$col` $def");
-                    } catch (Exception $e) {
-                        // Columna ya existe o base de datos no requiere alteración
-                    }
-                }
-
                 $pdo->exec("DELETE FROM `cga_governance_responsibilities`");
                 $pdo->exec("DELETE FROM `cga_governance`");
 
@@ -204,42 +365,35 @@ try {
 
                 foreach ($data as $i => $m) {
                     $mId = $m['id'] ?? ('member-' . ($i + 1));
-                    $roleEs = is_array($m['role'] ?? null) ? ($m['role']['es'] ?? '') : ($m['role'] ?? '');
-                    $roleEn = is_array($m['role'] ?? null) ? ($m['role']['en'] ?? '') : '';
-                    $displayRoleEs = is_array($m['displayRole'] ?? null) ? ($m['displayRole']['es'] ?? '') : ($m['displayRole'] ?? $roleEs);
-                    $displayRoleEn = is_array($m['displayRole'] ?? null) ? ($m['displayRole']['en'] ?? '') : $roleEn;
-                    $tagEs = is_array($m['tag'] ?? null) ? ($m['tag']['es'] ?? '') : ($m['tag'] ?? '');
-                    $tagEn = is_array($m['tag'] ?? null) ? ($m['tag']['en'] ?? '') : '';
-                    $areaEs = is_array($m['area'] ?? null) ? ($m['area']['es'] ?? '') : ($m['area'] ?? '');
-                    $areaEn = is_array($m['area'] ?? null) ? ($m['area']['en'] ?? '') : '';
-                    $countryEs = is_array($m['country'] ?? null) ? ($m['country']['es'] ?? '') : ($m['country'] ?? '');
-                    $countryEn = is_array($m['country'] ?? null) ? ($m['country']['en'] ?? '') : '';
-                    $bioEs = is_array($m['bio'] ?? null) ? ($m['bio']['es'] ?? '') : ($m['bio'] ?? '');
-                    $bioEn = is_array($m['bio'] ?? null) ? ($m['bio']['en'] ?? '') : '';
-                    $quoteEs = is_array($m['quote'] ?? null) ? ($m['quote']['es'] ?? '') : ($m['quote'] ?? '');
-                    $quoteEn = is_array($m['quote'] ?? null) ? ($m['quote']['en'] ?? '') : '';
+                    $role = extractBilingual($m['role'] ?? '');
+                    $displayRole = extractBilingual($m['displayRole'] ?? $role);
+                    $tag = extractBilingual($m['tag'] ?? '');
+                    $area = extractBilingual($m['area'] ?? '');
+                    $country = extractBilingual($m['country'] ?? '');
+                    $bio = extractBilingual($m['bio'] ?? '');
+                    $quote = extractBilingual($m['quote'] ?? '');
                     $social = $m['social'] ?? [];
 
                     $insertGov->execute([
                         ':id'              => $mId,
-                        ':num'             => $m['num'] ?? ('0' . ($i + 1)),
+                        ':num'             => $m['num'] ?? str_pad($i + 1, 2, '0', STR_PAD_LEFT),
                         ':name'            => $m['name'] ?? '',
-                        ':role_es'         => $roleEs,
-                        ':role_en'         => $roleEn,
-                        ':display_role_es' => $displayRoleEs,
-                        ':display_role_en' => $displayRoleEn,
+                        ':role_es'         => $role['es'],
+                        ':role_en'         => $role['en'],
+                        ':display_role_es' => $displayRole['es'],
+                        ':display_role_en' => $displayRole['en'],
                         ':category'        => $m['category'] ?? 'consejeria',
-                        ':tag_es'          => $tagEs,
-                        ':tag_en'          => $tagEn,
-                        ':area_es'         => $areaEs,
-                        ':area_en'         => $areaEn,
-                        ':country_es'      => $countryEs,
-                        ':country_en'      => $countryEn,
+                        ':tag_es'          => $tag['es'],
+                        ':tag_en'          => $tag['en'],
+                        ':area_es'         => $area['es'],
+                        ':area_en'         => $area['en'],
+                        ':country_es'      => $country['es'],
+                        ':country_en'      => $country['en'],
                         ':img'             => $m['img'] ?? '',
-                        ':bio_es'          => $bioEs,
-                        ':bio_en'          => $bioEn,
-                        ':quote_es'        => $quoteEs,
-                        ':quote_en'        => $quoteEn,
+                        ':bio_es'          => $bio['es'],
+                        ':bio_en'          => $bio['en'],
+                        ':quote_es'        => $quote['es'],
+                        ':quote_en'        => $quote['en'],
                         ':email'           => $social['email'] ?? ($m['email'] ?? ''),
                         ':linkedin'        => $social['linkedin'] ?? ($m['linkedin'] ?? ''),
                         ':whatsapp'        => $social['whatsapp'] ?? ($m['whatsapp'] ?? ''),
@@ -253,13 +407,12 @@ try {
 
                     if (isset($m['responsibilities']) && is_array($m['responsibilities'])) {
                         foreach ($m['responsibilities'] as $rIdx => $rp) {
-                            $rEs = is_array($rp) ? ($rp['es'] ?? '') : (is_string($rp) ? $rp : '');
-                            $rEn = is_array($rp) ? ($rp['en'] ?? '') : '';
-                            if (!empty($rEs)) {
+                            $rpBi = extractBilingual($rp);
+                            if (!empty(trim($rpBi['es'])) || !empty(trim($rpBi['en']))) {
                                 $insertResp->execute([
                                     ':gov_id'  => $mId,
-                                    ':resp_es' => $rEs,
-                                    ':resp_en' => $rEn,
+                                    ':resp_es' => $rpBi['es'],
+                                    ':resp_en' => $rpBi['en'],
                                     ':sort'    => $rIdx
                                 ]);
                             }
@@ -276,41 +429,78 @@ try {
                     INSERT INTO `cga_popups` (
                         `id`, `name`, `enabled`, `design_type`, `target_route`, `trigger_type`,
                         `trigger_delay_seconds`, `trigger_scroll_percent`, `has_cta_button`,
-                        `title`, `subtitle`, `message`, `image`, `png_element`, `highlight_badge`,
-                        `cta_text`, `cta_link`, `secondary_cta_text`, `secondary_cta_link`,
-                        `corner_position`, `once_per_session`
+                        `title`, `title_en`, `subtitle`, `subtitle_en`, `message`, `message_en`,
+                        `image`, `png_element`, `highlight_badge`, `highlight_badge_en`,
+                        `cta_text`, `cta_text_en`, `cta_link`,
+                        `secondary_cta_text`, `secondary_cta_text_en`, `secondary_cta_link`,
+                        `corner_position`, `once_per_session`,
+                        `bg_type`, `bg_color`, `has_gradient`, `gradient_secondary_color`, `gradient_direction`,
+                        `bg_image`, `bg_opacity`, `bg_filter`, `bg_overlay`,
+                        `element_position`, `element_size`, `element_opacity`, `element_filter`, `sort_order`
                     ) VALUES (
                         :id, :name, :enabled, :design_type, :target_route, :trigger_type,
                         :trigger_delay_seconds, :trigger_scroll_percent, :has_cta_button,
-                        :title, :subtitle, :message, :image, :png_element, :highlight_badge,
-                        :cta_text, :cta_link, :secondary_cta_text, :secondary_cta_link,
-                        :corner_position, :once_per_session
+                        :title, :title_en, :subtitle, :subtitle_en, :message, :message_en,
+                        :image, :png_element, :highlight_badge, :highlight_badge_en,
+                        :cta_text, :cta_text_en, :cta_link,
+                        :secondary_cta_text, :secondary_cta_text_en, :secondary_cta_link,
+                        :corner_position, :once_per_session,
+                        :bg_type, :bg_color, :has_gradient, :gradient_secondary_color, :gradient_direction,
+                        :bg_image, :bg_opacity, :bg_filter, :bg_overlay,
+                        :element_position, :element_size, :element_opacity, :element_filter, :sort_order
                     )
                 ");
 
-                foreach ($data as $p) {
+                foreach ($data as $i => $p) {
+                    $title = extractBilingual($p['title'] ?? '');
+                    $subtitle = extractBilingual($p['subtitle'] ?? '');
+                    $message = extractBilingual($p['message'] ?? '');
+                    $badge = extractBilingual($p['highlightBadge'] ?? '');
+                    $ctaText = extractBilingual($p['ctaText'] ?? '');
+                    $secCtaText = extractBilingual($p['secondaryCtaText'] ?? '');
+
                     $insert->execute([
-                        ':id'                     => $p['id'] ?? ('popup-' . uniqid()),
-                        ':name'                   => $p['name'] ?? '',
-                        ':enabled'                => !empty($p['enabled']) ? 1 : 0,
-                        ':design_type'            => $p['designType'] ?? 'split-modal',
-                        ':target_route'           => $p['targetRoute'] ?? '/',
-                        ':trigger_type'           => $p['triggerType'] ?? 'time',
-                        ':trigger_delay_seconds'  => (int)($p['triggerDelaySeconds'] ?? 2),
-                        ':trigger_scroll_percent' => (int)($p['triggerScrollPercent'] ?? 25),
-                        ':has_cta_button'         => !empty($p['hasCtaButton']) ? 1 : 0,
-                        ':title'                  => $p['title'] ?? '',
-                        ':subtitle'               => $p['subtitle'] ?? '',
-                        ':message'                => $p['message'] ?? '',
-                        ':image'                  => $p['image'] ?? '',
-                        ':png_element'            => $p['pngElement'] ?? '',
-                        ':highlight_badge'        => $p['highlightBadge'] ?? '',
-                        ':cta_text'               => $p['ctaText'] ?? '',
-                        ':cta_link'               => $p['ctaLink'] ?? '',
-                        ':secondary_cta_text'     => $p['secondaryCtaText'] ?? '',
-                        ':secondary_cta_link'     => $p['secondaryCtaLink'] ?? '',
-                        ':corner_position'        => $p['cornerPosition'] ?? 'bottom-right',
-                        ':once_per_session'       => !empty($p['oncePerSession']) ? 1 : 0
+                        ':id'                       => $p['id'] ?? ('popup-' . uniqid()),
+                        ':name'                     => (string)($p['name'] ?? ''),
+                        ':enabled'                  => !empty($p['enabled']) ? 1 : 0,
+                        ':design_type'              => $p['designType'] ?? 'split-modal',
+                        ':target_route'             => $p['targetRoute'] ?? '/',
+                        ':trigger_type'             => $p['triggerType'] ?? 'time',
+                        ':trigger_delay_seconds'    => (int)($p['triggerDelaySeconds'] ?? 2),
+                        ':trigger_scroll_percent'   => (int)($p['triggerScrollPercent'] ?? 25),
+                        ':has_cta_button'           => ($p['hasCtaButton'] ?? true) ? 1 : 0,
+                        ':title'                    => $title['es'],
+                        ':title_en'                 => $title['en'],
+                        ':subtitle'                 => $subtitle['es'],
+                        ':subtitle_en'              => $subtitle['en'],
+                        ':message'                  => $message['es'],
+                        ':message_en'               => $message['en'],
+                        ':image'                    => $p['image'] ?? '',
+                        ':png_element'              => $p['pngElement'] ?? '',
+                        ':highlight_badge'          => $badge['es'],
+                        ':highlight_badge_en'       => $badge['en'],
+                        ':cta_text'                 => $ctaText['es'],
+                        ':cta_text_en'              => $ctaText['en'],
+                        ':cta_link'                 => $p['ctaLink'] ?? '',
+                        ':secondary_cta_text'       => $secCtaText['es'],
+                        ':secondary_cta_text_en'    => $secCtaText['en'],
+                        ':secondary_cta_link'       => $p['secondaryCtaLink'] ?? '',
+                        ':corner_position'          => $p['cornerPosition'] ?? 'bottom-right',
+                        ':once_per_session'         => !empty($p['oncePerSession']) ? 1 : 0,
+                        ':bg_type'                  => $p['bgType'] ?? '',
+                        ':bg_color'                 => $p['bgColor'] ?? '',
+                        ':has_gradient'             => !empty($p['hasGradient']) ? 1 : 0,
+                        ':gradient_secondary_color' => $p['gradientSecondaryColor'] ?? '',
+                        ':gradient_direction'       => $p['gradientDirection'] ?? 'to-b',
+                        ':bg_image'                 => $p['bgImage'] ?? '',
+                        ':bg_opacity'               => isset($p['bgOpacity']) ? (int)$p['bgOpacity'] : 80,
+                        ':bg_filter'                => $p['bgFilter'] ?? 'normal',
+                        ':bg_overlay'               => $p['bgOverlay'] ?? 'dark',
+                        ':element_position'         => $p['elementPosition'] ?? 'bottom-right',
+                        ':element_size'             => $p['elementSize'] ?? 'md',
+                        ':element_opacity'          => isset($p['elementOpacity']) ? (int)$p['elementOpacity'] : 30,
+                        ':element_filter'           => $p['elementFilter'] ?? 'none',
+                        ':sort_order'               => $i
                     ]);
                 }
             }
@@ -318,156 +508,185 @@ try {
 
         case 'articles':
             if (is_array($data)) {
+                $pdo->exec("DELETE FROM `cga_article_blocks`");
                 $pdo->exec("DELETE FROM `cga_articles`");
                 $insert = $pdo->prepare("
                     INSERT INTO `cga_articles` (
                         `id`, `alias_id`, `slug`, `title_es`, `title_en`, `excerpt_es`, `excerpt_en`,
-                        `content_es`, `content_en`, `category`, `author_name`, `author_role`,
-                        `author_img`, `hero_img`, `hero_png`, `read_time_minutes`, `tags`,
-                        `status`, `published_at`
+                        `content_es`, `content_en`, `category`, `category_es`, `category_en`,
+                        `author_name`, `author_role`, `author_role_en`,
+                        `author_img`, `hero_img`, `hero_png`, `card_style`, `detail_layout`,
+                        `hero_style`, `hero_png_position`, `hero_png_size`, `hero_png_opacity`,
+                        `hero_png_has_beige_overlay`, `hero_png_overlay_opacity`,
+                        `hero_bg_image`, `hero_bg_opacity`, `hero_bg_overlay_opacity`,
+                        `display_date`, `external_url`, `doi`, `journal`,
+                        `read_time_minutes`, `tags`, `status`, `published_at`
                     ) VALUES (
                         :id, :alias, :slug, :title_es, :title_en, :excerpt_es, :excerpt_en,
-                        :content_es, :content_en, :category, :author_name, :author_role,
-                        :author_img, :hero_img, :hero_png, :read_time, :tags,
-                        :status, :published_at
+                        :content_es, :content_en, :category, :category_es, :category_en,
+                        :author_name, :author_role, :author_role_en,
+                        :author_img, :hero_img, :hero_png, :card_style, :detail_layout,
+                        :hero_style, :hero_png_position, :hero_png_size, :hero_png_opacity,
+                        :hero_png_has_beige_overlay, :hero_png_overlay_opacity,
+                        :hero_bg_image, :hero_bg_opacity, :hero_bg_overlay_opacity,
+                        :display_date, :external_url, :doi, :journal,
+                        :read_time, :tags, :status, :published_at
                     )
                 ");
 
+                $insertBlock = $pdo->prepare("
+                    INSERT INTO `cga_article_blocks` (
+                        `article_id`, `block_id`, `block_type`, `block_payload`, `sort_order`
+                    ) VALUES (:article_id, :block_id, :block_type, :block_payload, :sort_order)
+                ");
+
                 foreach ($data as $art) {
+                    $artId = $art['id'] ?? ('art-' . uniqid());
                     $author = $art['author'] ?? [];
                     $tags = isset($art['tags']) && is_array($art['tags']) ? implode(',', $art['tags']) : ($art['tags'] ?? '');
-                    
-                    // Autor (objeto o string simple)
-                    $authorName = '';
-                    $authorRole = '';
-                    $authorImg = '';
+
                     if (is_array($author)) {
                         $authorName = $author['name'] ?? ($art['authorName'] ?? 'Consejo Global Ambiental');
-                        $authorRoleRaw = $author['role'] ?? ($art['authorRole'] ?? '');
-                        $authorRole = is_array($authorRoleRaw) ? ($authorRoleRaw['es'] ?? '') : (string)$authorRoleRaw;
+                        $authorRoleBi = extractBilingual($author['role'] ?? ($art['authorRole'] ?? ''));
                         $authorImg = $author['img'] ?? ($art['authorImg'] ?? '');
                     } else {
                         $authorName = (string)$author ?: ($art['authorName'] ?? 'Consejo Global Ambiental');
-                        $authorRoleRaw = $art['authorRole'] ?? '';
-                        $authorRole = is_array($authorRoleRaw) ? ($authorRoleRaw['es'] ?? '') : (string)$authorRoleRaw;
+                        $authorRoleBi = extractBilingual($art['authorRole'] ?? '');
                         $authorImg = $art['authorImg'] ?? '';
                     }
 
-                    // Resumen / Excerpt
-                    $excerptEs = '';
-                    $excerptEn = '';
-                    if (isset($art['excerpt']) && is_array($art['excerpt'])) {
-                        $excerptEs = $art['excerpt']['es'] ?? '';
-                        $excerptEn = $art['excerpt']['en'] ?? '';
-                    } elseif (isset($art['summary']) && is_array($art['summary'])) {
-                        $excerptEs = $art['summary']['es'] ?? '';
-                        $excerptEn = $art['summary']['en'] ?? '';
-                    } elseif (is_string($art['excerpt'] ?? null)) {
-                        $excerptEs = $art['excerpt'];
-                    } elseif (is_string($art['summary'] ?? null)) {
-                        $excerptEs = $art['summary'];
-                    }
+                    $titleBi = extractBilingual($art['title'] ?? '');
+                    $excerptBi = isset($art['summary'])
+                        ? extractBilingual($art['summary'])
+                        : extractBilingual($art['excerpt'] ?? '');
 
-                    // Contenido (a partir de content, paragraphs o blocks)
                     $contentEs = '';
                     $contentEn = '';
-                    if (isset($art['content']) && is_array($art['content'])) {
-                        $contentEs = $art['content']['es'] ?? '';
-                        $contentEn = $art['content']['en'] ?? '';
-                    } elseif (is_string($art['content'] ?? null)) {
-                        $contentEs = $art['content'];
-                    } elseif (!empty($art['paragraphs']) && is_array($art['paragraphs'])) {
+                    if (!empty($art['blocks']) && is_array($art['blocks'])) {
+                        $contentEs = extractBlocksText($art['blocks'], 'es');
+                        $contentEn = extractBlocksText($art['blocks'], 'en');
+                    }
+                    if (empty($contentEs) && isset($art['content'])) {
+                        $cBi = extractBilingual($art['content']);
+                        $contentEs = $cBi['es'];
+                        $contentEn = $cBi['en'];
+                    } elseif (empty($contentEs) && !empty($art['paragraphs']) && is_array($art['paragraphs'])) {
                         $esP = [];
                         $enP = [];
                         foreach ($art['paragraphs'] as $p) {
-                            if (is_array($p)) {
-                                if (!empty($p['es'])) $esP[] = $p['es'];
-                                if (!empty($p['en'])) $enP[] = $p['en'];
-                            } elseif (is_string($p)) {
-                                $esP[] = $p;
-                            }
+                            $pBi = extractBilingual($p);
+                            if (!empty($pBi['es'])) $esP[] = $pBi['es'];
+                            if (!empty($pBi['en'])) $enP[] = $pBi['en'];
                         }
                         $contentEs = implode("\n\n", $esP);
                         $contentEn = implode("\n\n", $enP);
                     }
 
-                    // Imagen de portada
-                    $heroImg = $art['heroImg'] ?? ($art['image'] ?? ($art['heroBgImage'] ?? ''));
+                    $heroImg = $art['image'] ?? ($art['heroImg'] ?? ($art['heroBgImage'] ?? ''));
+                    $typeVal = !empty($art['type']) ? (string)$art['type'] : 'noticias';
+                    $catLabelBi = extractBilingual($art['category'] ?? '');
 
-                    // Categoría / Tipo
-                    $category = 'noticias';
-                    if (isset($art['category'])) {
-                        $category = is_array($art['category']) ? ($art['category']['es'] ?? 'noticias') : (string)$art['category'];
-                    } elseif (!empty($art['type'])) {
-                        $category = (string)$art['type'];
-                    }
-
-                    // Tiempo de lectura numérico
                     $readTimeRaw = (string)($art['readTime'] ?? ($art['readTimeMinutes'] ?? 5));
                     $readTimeNum = (int)preg_replace('/[^0-9]/', '', $readTimeRaw) ?: 5;
 
+                    $displayDate = (string)($art['date'] ?? ($art['publishedAt'] ?? ''));
+                    $publishedAt = parsePublishedAt($art['publishedAt'] ?? ($art['date'] ?? ''));
+
                     $insert->execute([
-                        ':id'           => $art['id'] ?? ('art-' . uniqid()),
-                        ':alias'        => $art['aliasId'] ?? null,
-                        ':slug'         => $art['slug'] ?? ($art['id'] ?? ''),
-                        ':title_es'     => is_array($art['title'] ?? null) ? ($art['title']['es'] ?? '') : ($art['title'] ?? ''),
-                        ':title_en'     => is_array($art['title'] ?? null) ? ($art['title']['en'] ?? '') : '',
-                        ':excerpt_es'   => $excerptEs,
-                        ':excerpt_en'   => $excerptEn,
-                        ':content_es'   => $contentEs,
-                        ':content_en'   => $contentEn,
-                        ':category'     => $category,
-                        ':author_name'  => $authorName,
-                        ':author_role'  => $authorRole,
-                        ':author_img'   => $authorImg,
-                        ':hero_img'     => $heroImg,
-                        ':hero_png'     => $art['heroPng'] ?? '',
-                        ':read_time'    => $readTimeNum,
-                        ':tags'         => $tags,
-                        ':status'       => $art['status'] ?? 'published',
-                        ':published_at' => $art['publishedAt'] ?? ($art['date'] ?? date('Y-m-d H:i:s'))
+                        ':id'                        => $artId,
+                        ':alias'                     => $art['aliasId'] ?? null,
+                        ':slug'                      => $art['slug'] ?? $artId,
+                        ':title_es'                  => $titleBi['es'],
+                        ':title_en'                  => $titleBi['en'],
+                        ':excerpt_es'                => $excerptBi['es'],
+                        ':excerpt_en'                => $excerptBi['en'],
+                        ':content_es'                => $contentEs,
+                        ':content_en'                => $contentEn,
+                        ':category'                  => $typeVal,
+                        ':category_es'               => $catLabelBi['es'],
+                        ':category_en'               => $catLabelBi['en'],
+                        ':author_name'               => $authorName,
+                        ':author_role'               => $authorRoleBi['es'],
+                        ':author_role_en'            => $authorRoleBi['en'],
+                        ':author_img'                => $authorImg,
+                        ':hero_img'                  => $heroImg,
+                        ':hero_png'                  => $art['heroPng'] ?? '',
+                        ':card_style'                => $art['cardStyle'] ?? 'classic',
+                        ':detail_layout'             => $art['detailLayout'] ?? 'classic',
+                        ':hero_style'                => $art['heroStyle'] ?? 'solid-beige',
+                        ':hero_png_position'         => $art['heroPngPosition'] ?? 'right',
+                        ':hero_png_size'             => $art['heroPngSize'] ?? 'md',
+                        ':hero_png_opacity'          => isset($art['heroPngOpacity']) ? (float)$art['heroPngOpacity'] : 0.85,
+                        ':hero_png_has_beige_overlay'=> !empty($art['heroPngHasBeigeOverlay']) ? 1 : 0,
+                        ':hero_png_overlay_opacity'  => isset($art['heroPngOverlayOpacity']) ? (float)$art['heroPngOverlayOpacity'] : 0.25,
+                        ':hero_bg_image'             => $art['heroBgImage'] ?? '',
+                        ':hero_bg_opacity'           => isset($art['heroBgOpacity']) ? (float)$art['heroBgOpacity'] : 0.30,
+                        ':hero_bg_overlay_opacity'   => isset($art['heroBgOverlayOpacity']) ? (float)$art['heroBgOverlayOpacity'] : 0.90,
+                        ':display_date'              => $displayDate,
+                        ':external_url'              => $art['externalUrl'] ?? '',
+                        ':doi'                       => $art['doi'] ?? '',
+                        ':journal'                   => $art['journal'] ?? '',
+                        ':read_time'                 => $readTimeNum,
+                        ':tags'                      => $tags,
+                        ':status'                    => $art['status'] ?? 'published',
+                        ':published_at'              => $publishedAt
                     ]);
+
+                    if (!empty($art['blocks']) && is_array($art['blocks'])) {
+                        foreach ($art['blocks'] as $bIdx => $blk) {
+                            if (!is_array($blk)) continue;
+                            $insertBlock->execute([
+                                ':article_id'    => $artId,
+                                ':block_id'      => $blk['id'] ?? ('block-' . ($bIdx + 1)),
+                                ':block_type'    => $blk['type'] ?? 'paragraph',
+                                ':block_payload' => json_encode($blk, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                                ':sort_order'    => $bIdx
+                            ]);
+                        }
+                    }
                 }
             }
             break;
 
         case 'training':
             if (is_array($data)) {
-                // 1. Guardar sección organizaciones
-                if (isset($data['organizaciones'])) {
-                    $org = $data['organizaciones'];
-                    $subEs = is_array($org['subtitle'] ?? null) ? ($org['subtitle']['es'] ?? '') : ($org['subtitle'] ?? '');
-                    $subEn = is_array($org['subtitle'] ?? null) ? ($org['subtitle']['en'] ?? '') : '';
-                    $titleEs = is_array($org['title'] ?? null) ? ($org['title']['es'] ?? '') : ($org['title'] ?? '');
-                    $titleEn = is_array($org['title'] ?? null) ? ($org['title']['en'] ?? '') : '';
-                    $descEs = is_array($org['description'] ?? null) ? ($org['description']['es'] ?? '') : ($org['description'] ?? '');
-                    $descEn = is_array($org['description'] ?? null) ? ($org['description']['en'] ?? '') : '';
-                    $ctaEs = is_array($org['ctaText'] ?? null) ? ($org['ctaText']['es'] ?? '') : ($org['ctaText'] ?? '');
-                    $ctaEn = is_array($org['ctaText'] ?? null) ? ($org['ctaText']['en'] ?? '') : '';
+                $org = $data['organizaciones'] ?? [];
+                $sub = extractBilingual($org['subtitle'] ?? '');
+                $tit = extractBilingual($org['title'] ?? '');
+                $des = extractBilingual($org['description'] ?? '');
+                $cta = extractBilingual($org['ctaText'] ?? '');
+                $statsJson = json_encode($data['stats'] ?? [], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                $programsJson = json_encode($org['programs'] ?? [], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                $benefitsJson = json_encode($org['benefits'] ?? [], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                $calJson = json_encode($data['calendario'] ?? [], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
-                    $orgStmt = $pdo->prepare("
-                        INSERT INTO `cga_training_org_section` (
-                            `id`, `subtitle_es`, `subtitle_en`, `title_es`, `title_en`,
-                            `description_es`, `description_en`, `cta_text_es`, `cta_text_en`
-                        ) VALUES (
-                            1, :sub_es, :sub_en, :title_es, :title_en,
-                            :desc_es, :desc_en, :cta_es, :cta_en
-                        ) ON DUPLICATE KEY UPDATE
-                            `subtitle_es` = :sub_es_u, `subtitle_en` = :sub_en_u,
-                            `title_es` = :title_es_u, `title_en` = :title_en_u,
-                            `description_es` = :desc_es_u, `description_en` = :desc_en_u,
-                            `cta_text_es` = :cta_es_u, `cta_text_en` = :cta_en_u
-                    ");
+                $orgStmt = $pdo->prepare("
+                    INSERT INTO `cga_training_org_section` (
+                        `id`, `subtitle_es`, `subtitle_en`, `title_es`, `title_en`,
+                        `description_es`, `description_en`, `cta_text_es`, `cta_text_en`,
+                        `stats_json`, `programs_json`, `benefits_json`, `calendario_json`
+                    ) VALUES (
+                        1, :sub_es, :sub_en, :title_es, :title_en,
+                        :desc_es, :desc_en, :cta_es, :cta_en,
+                        :stats_j, :progs_j, :bens_j, :cal_j
+                    ) ON DUPLICATE KEY UPDATE
+                        `subtitle_es` = :sub_es_u, `subtitle_en` = :sub_en_u,
+                        `title_es` = :title_es_u, `title_en` = :title_en_u,
+                        `description_es` = :desc_es_u, `description_en` = :desc_en_u,
+                        `cta_text_es` = :cta_es_u, `cta_text_en` = :cta_en_u,
+                        `stats_json` = :stats_ju, `programs_json` = :progs_ju,
+                        `benefits_json` = :bens_ju, `calendario_json` = :cal_ju
+                ");
 
-                    $orgStmt->execute([
-                        ':sub_es' => $subEs, ':sub_en' => $subEn, ':title_es' => $titleEs, ':title_en' => $titleEn,
-                        ':desc_es' => $descEs, ':desc_en' => $descEn, ':cta_es' => $ctaEs, ':cta_en' => $ctaEn,
-                        ':sub_es_u' => $subEs, ':sub_en_u' => $subEn, ':title_es_u' => $titleEs, ':title_en_u' => $titleEn,
-                        ':desc_es_u' => $descEs, ':desc_en_u' => $descEn, ':cta_es_u' => $ctaEs, ':cta_en_u' => $ctaEn
-                    ]);
-                }
+                $orgStmt->execute([
+                    ':sub_es' => $sub['es'], ':sub_en' => $sub['en'], ':title_es' => $tit['es'], ':title_en' => $tit['en'],
+                    ':desc_es' => $des['es'], ':desc_en' => $des['en'], ':cta_es' => $cta['es'], ':cta_en' => $cta['en'],
+                    ':stats_j' => $statsJson, ':progs_j' => $programsJson, ':bens_j' => $benefitsJson, ':cal_j' => $calJson,
+                    ':sub_es_u' => $sub['es'], ':sub_en_u' => $sub['en'], ':title_es_u' => $tit['es'], ':title_en_u' => $tit['en'],
+                    ':desc_es_u' => $des['es'], ':desc_en_u' => $des['en'], ':cta_es_u' => $cta['es'], ':cta_en_u' => $cta['en'],
+                    ':stats_ju' => $statsJson, ':progs_ju' => $programsJson, ':bens_ju' => $benefitsJson, ':cal_ju' => $calJson
+                ]);
 
-                // 2. Guardar cursos, diplomados, webinars y especialistas
                 $types = [
                     'diplomados'    => 'diplomado',
                     'cursos'        => 'curso',
@@ -482,47 +701,56 @@ try {
                         $insCourse = $pdo->prepare("
                             INSERT INTO `cga_training_courses` (
                                 `id`, `type`, `code`, `title_es`, `title_en`, `subtitle_es`, `subtitle_en`,
-                                `description_es`, `description_en`, `duration_hours`, `modality`,
-                                `start_date`, `end_date`, `instructor_name`, `instructor_title`,
-                                `badge`, `price`, `currency`, `image`, `is_active`, `sort_order`
+                                `description_es`, `description_en`, `duration_hours`, `duration_text`, `dates_text`,
+                                `target_es`, `target_en`, `modality`, `start_date`, `end_date`,
+                                `instructor_name`, `instructor_title`, `badge`, `price`, `currency`, `image`,
+                                `extra_data`, `is_active`, `sort_order`
                             ) VALUES (
                                 :id, :type, :code, :title_es, :title_en, :subtitle_es, :subtitle_en,
-                                :description_es, :description_en, :duration_hours, :modality,
-                                :start_date, :end_date, :instructor_name, :instructor_title,
-                                :badge, :price, :currency, :image, 1, :sort
+                                :description_es, :description_en, :duration_hours, :duration_text, :dates_text,
+                                :target_es, :target_en, :modality, :start_date, :end_date,
+                                :instructor_name, :instructor_title, :badge, :price, :currency, :image,
+                                :extra_data, 1, :sort
                             )
                         ");
 
                         foreach ($data[$key] as $idx => $c) {
-                            $titleEs = is_array($c['title'] ?? null) ? ($c['title']['es'] ?? '') : ($c['title'] ?? ($c['name'] ?? ''));
-                            $titleEn = is_array($c['title'] ?? null) ? ($c['title']['en'] ?? '') : '';
-                            $subEs = is_array($c['subtitle'] ?? null) ? ($c['subtitle']['es'] ?? '') : ($c['subtitle'] ?? (is_array($c['role'] ?? null) ? ($c['role']['es'] ?? '') : ($c['role'] ?? '')));
-                            $subEn = is_array($c['subtitle'] ?? null) ? ($c['subtitle']['en'] ?? '') : (is_array($c['role'] ?? null) ? ($c['role']['en'] ?? '') : '');
-                            $descEs = is_array($c['description'] ?? null) ? ($c['description']['es'] ?? '') : ($c['description'] ?? (is_array($c['bio'] ?? null) ? ($c['bio']['es'] ?? '') : ($c['bio'] ?? '')));
-                            $descEn = is_array($c['description'] ?? null) ? ($c['description']['en'] ?? '') : (is_array($c['bio'] ?? null) ? ($c['bio']['en'] ?? '') : '');
-                            $instructor = $c['instructorName'] ?? ($c['institution'] ?? '');
-                            $img = $c['image'] ?? ($c['img'] ?? '');
+                            $cTitle = extractBilingual($c['title'] ?? ($c['name'] ?? ''));
+                            $cSub = extractBilingual($c['subtitle'] ?? ($c['role'] ?? ''));
+                            $cDesc = extractBilingual($c['desc'] ?? ($c['summary'] ?? ($c['expertise'] ?? ($c['description'] ?? ($c['bio'] ?? '')))));
+                            $cTarget = extractBilingual($c['target'] ?? '');
+
+                            $durationText = (string)($c['duration'] ?? ($c['hours'] ?? ($c['type'] ?? '')));
+                            $datesText = (string)($c['dates'] ?? ($c['date'] ?? ''));
+                            $instructor = (string)($c['instructor'] ?? ($c['speaker'] ?? ($c['origin'] ?? ($c['instructorName'] ?? ($c['institution'] ?? '')))));
+                            $instructorTitle = (string)($c['credentials'] ?? ($c['instructorTitle'] ?? ''));
+                            $durHours = (int)($c['durationHours'] ?? preg_replace('/[^0-9]/', '', $durationText));
 
                             $insCourse->execute([
                                 ':id'               => $c['id'] ?? ($typeVal . '-' . ($idx + 1)),
                                 ':type'             => $typeVal,
                                 ':code'             => $c['code'] ?? '',
-                                ':title_es'         => $titleEs,
-                                ':title_en'         => $titleEn,
-                                ':subtitle_es'      => $subEs,
-                                ':subtitle_en'      => $subEn,
-                                ':description_es'   => $descEs,
-                                ':description_en'   => $descEn,
-                                ':duration_hours'   => (int)($c['durationHours'] ?? 0),
-                                ':modality'         => $c['modality'] ?? 'online',
+                                ':title_es'         => $cTitle['es'],
+                                ':title_en'         => $cTitle['en'],
+                                ':subtitle_es'      => $cSub['es'],
+                                ':subtitle_en'      => $cSub['en'],
+                                ':description_es'   => $cDesc['es'],
+                                ':description_en'   => $cDesc['en'],
+                                ':duration_hours'   => $durHours,
+                                ':duration_text'    => $durationText,
+                                ':dates_text'       => $datesText,
+                                ':target_es'        => $cTarget['es'],
+                                ':target_en'        => $cTarget['en'],
+                                ':modality'         => $c['modality'] ?? ($c['type'] ?? 'online'),
                                 ':start_date'       => !empty($c['startDate']) ? $c['startDate'] : null,
                                 ':end_date'         => !empty($c['endDate']) ? $c['endDate'] : null,
                                 ':instructor_name'  => $instructor,
-                                ':instructor_title' => $c['instructorTitle'] ?? '',
+                                ':instructor_title' => $instructorTitle,
                                 ':badge'            => $c['badge'] ?? '',
                                 ':price'            => (float)($c['price'] ?? 0),
                                 ':currency'         => $c['currency'] ?? 'MXN',
-                                ':image'            => $img,
+                                ':image'            => $c['image'] ?? ($c['img'] ?? ''),
+                                ':extra_data'       => json_encode($c, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
                                 ':sort'             => $idx
                             ]);
                         }
@@ -531,17 +759,16 @@ try {
             }
             break;
 
-
         case 'applications':
             if (is_array($data)) {
                 $pdo->exec("DELETE FROM `cga_applications`");
                 $insert = $pdo->prepare("
                     INSERT INTO `cga_applications` (
                         `id`, `program_id`, `program_name`, `applicant_name`, `email`,
-                        `phone`, `organization`, `country`, `motivation`, `status`, `notes`
+                        `phone`, `organization`, `country`, `scholarship`, `motivation`, `status`, `notes`, `display_date`
                     ) VALUES (
                         :id, :program_id, :program_name, :name, :email,
-                        :phone, :org, :country, :motivation, :status, :notes
+                        :phone, :org, :country, :scholarship, :motivation, :status, :notes, :display_date
                     )
                 ");
 
@@ -549,15 +776,17 @@ try {
                     $insert->execute([
                         ':id'           => $app['id'] ?? ('app-' . uniqid()),
                         ':program_id'   => $app['programId'] ?? null,
-                        ':program_name' => $app['programName'] ?? '',
-                        ':name'         => $app['applicantName'] ?? ($app['name'] ?? ''),
+                        ':program_name' => $app['program'] ?? ($app['programName'] ?? ''),
+                        ':name'         => $app['name'] ?? ($app['applicantName'] ?? ''),
                         ':email'        => $app['email'] ?? '',
                         ':phone'        => $app['phone'] ?? '',
-                        ':org'          => $app['organization'] ?? '',
+                        ':org'          => $app['org'] ?? ($app['organization'] ?? ''),
                         ':country'      => $app['country'] ?? '',
+                        ':scholarship'  => $app['scholarship'] ?? 'no',
                         ':motivation'   => $app['motivation'] ?? '',
-                        ':status'       => $app['status'] ?? 'pending',
-                        ':notes'        => $app['notes'] ?? ''
+                        ':status'       => $app['status'] ?? 'Pendiente',
+                        ':notes'        => $app['notes'] ?? '',
+                        ':display_date' => $app['date'] ?? ($app['createdAt'] ?? '')
                     ]);
                 }
             }
@@ -568,7 +797,9 @@ try {
             jsonResponse(['success' => false, 'error' => "Colección '$collection' no soportada."], 400);
     }
 
-    $pdo->commit();
+    if ($pdo->inTransaction()) {
+        $pdo->commit();
+    }
     jsonResponse([
         'success'    => true,
         'collection' => $collection,

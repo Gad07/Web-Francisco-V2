@@ -1,11 +1,13 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { INITIAL_ARTICLES, getStoredArticles, saveStoredArticles } from '../data/articlesData.js';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
+import { getStoredArticles, saveStoredArticles } from '../data/articlesData.js';
 import { fetchAllDbData, saveDbCollection } from '../utils/api.js';
 
 const ArticlesContext = createContext(null);
 
 export function ArticlesProvider({ children }) {
   const [articles, setArticles] = useState(getStoredArticles);
+  const articlesRef = useRef(articles);
+  articlesRef.current = articles;
 
   // Sincronización inicial con base de datos MySQL en Hostinger
   useEffect(() => {
@@ -13,6 +15,7 @@ export function ArticlesProvider({ children }) {
     fetchAllDbData().then((dbData) => {
       if (!isMounted || !dbData || !dbData.success) return;
       if (Array.isArray(dbData.articles)) {
+        articlesRef.current = dbData.articles;
         setArticles(dbData.articles);
         saveStoredArticles(dbData.articles);
       }
@@ -20,39 +23,57 @@ export function ArticlesProvider({ children }) {
     return () => { isMounted = false; };
   }, []);
 
+  // Sincronización automática entre pestañas (Admin <-> Portal)
+  useEffect(() => {
+    const handleStorageChange = (e) => {
+      if (e.key === 'cga_articles_cms_v7' && e.newValue) {
+        try {
+          const parsed = JSON.parse(e.newValue);
+          if (Array.isArray(parsed)) {
+            articlesRef.current = parsed;
+            setArticles(parsed);
+          }
+        } catch { }
+      }
+    };
+    window.addEventListener('storage', handleStorageChange);
+    return () => window.removeEventListener('storage', handleStorageChange);
+  }, []);
+
   const getArticle = (id) => {
     return articles.find((a) => a.id === id || a.aliasId === id);
   };
 
   const saveArticle = (articleData) => {
-    setArticles((prev) => {
-      const index = prev.findIndex((a) => a.id === articleData.id);
-      let updated;
-      if (index >= 0) {
-        updated = [...prev];
-        updated[index] = { ...updated[index], ...articleData };
-      } else {
-        updated = [articleData, ...prev];
-      }
-      saveStoredArticles(updated);
-      saveDbCollection('articles', updated);
-      return updated;
-    });
+    const prev = articlesRef.current || [];
+    const index = prev.findIndex((a) => a.id === articleData.id);
+    let updated;
+    if (index >= 0) {
+      updated = [...prev];
+      updated[index] = { ...updated[index], ...articleData };
+    } else {
+      updated = [articleData, ...prev];
+    }
+    articlesRef.current = updated;
+    setArticles(updated);
+    saveStoredArticles(updated);
+    return saveDbCollection('articles', updated);
   };
 
   const deleteArticle = (id) => {
-    setArticles((prev) => {
-      const updated = prev.filter((a) => a.id !== id);
-      saveStoredArticles(updated);
-      saveDbCollection('articles', updated);
-      return updated;
-    });
+    const prev = articlesRef.current || [];
+    const updated = prev.filter((a) => a.id !== id);
+    articlesRef.current = updated;
+    setArticles(updated);
+    saveStoredArticles(updated);
+    return saveDbCollection('articles', updated);
   };
 
   const resetToDefaults = () => {
+    articlesRef.current = [];
     setArticles([]);
     saveStoredArticles([]);
-    saveDbCollection('articles', []);
+    return saveDbCollection('articles', []);
   };
 
   return (
