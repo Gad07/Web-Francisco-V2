@@ -37,7 +37,6 @@ export default function Communication() {
   }, [urlParamId, searchParams, articles]);
 
   const activeArticle = articles.find((a) => a.id === selectedArticleId);
-  const featuredStory = articles[0] || null;
 
   const filters = [
     { id: 'noticias', label: { es: 'Noticias', en: 'News' } },
@@ -48,6 +47,12 @@ export default function Communication() {
   ];
 
   const filtered = articles.filter((a) => a.type === activeFilter);
+  const featuredStory =
+    filtered.find((a) => a.isFeatured) ||
+    articles.find((a) => a.isFeatured) ||
+    filtered[0] ||
+    articles[0] ||
+    null;
 
   const handleSelectArticle = (article) => {
     setSelectedArticleId(article.id);

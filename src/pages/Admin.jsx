@@ -58,6 +58,7 @@ import {
   Image as ImageIcon,
   Type,
   Info,
+  Star,
 } from 'lucide-react';
 
 const PNG_PRESETS = [
@@ -223,7 +224,7 @@ const AUTH_STORAGE_KEY = 'cga_admin_authenticated';
 
 export default function Admin() {
   const { t } = useI18n();
-  const { articles, saveArticle, deleteArticle, resetToDefaults } = useArticles();
+  const { articles, saveArticle, deleteArticle, toggleFeaturedByType, resetToDefaults } = useArticles();
   const {
     popups,
     savePopup,
@@ -625,6 +626,17 @@ export default function Admin() {
         setEditingArticle(null);
       }
     }
+  };
+
+  const handleToggleFeaturedArticle = async (art) => {
+    const typeLabel = art.type || 'noticias';
+    const nextState = !art.isFeatured;
+    await notifySaveResult(
+      toggleFeaturedByType(art.id),
+      nextState
+        ? `Publicación destacada en "${typeLabel}"`
+        : `Se quitó el destacado en "${typeLabel}"`
+    );
   };
 
   const handleSaveArticleForm = async (e) => {
@@ -2613,6 +2625,23 @@ export default function Admin() {
                           </td>
                           <td className="py-4 px-6 text-right">
                             <div className="flex items-center justify-end gap-2">
+                              <button
+                                type="button"
+                                onClick={() => handleToggleFeaturedArticle(art)}
+                                className={`px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors flex items-center gap-1 cursor-pointer ${
+                                  art.isFeatured
+                                    ? 'bg-amber-100 hover:bg-amber-200 text-amber-900 border-amber-300'
+                                    : 'bg-white hover:bg-[#f5efe3] text-[#6b6048] border-[#d8ceb6]'
+                                }`}
+                                title={
+                                  art.isFeatured
+                                    ? `Destacado en ${art.type || 'noticias'} (clic para quitar)`
+                                    : `Destacar como principal en ${art.type || 'noticias'}`
+                                }
+                              >
+                                <Star className={`w-3.5 h-3.5 ${art.isFeatured ? 'fill-amber-500 text-amber-600' : ''}`} />
+                                <span>{art.isFeatured ? 'Destacado' : 'Destacar'}</span>
+                              </button>
                               <Link
                                 to={`/comunicacion?articulo=${art.id}`}
                                 className="p-2 rounded-lg bg-white hover:bg-[#d8ceb6] text-[#4a5a22] border border-[#d8ceb6] transition-colors"
@@ -5185,6 +5214,23 @@ export default function Admin() {
                         <td className="py-4 px-4 text-[11px] text-[#6b6048]">{art.date}</td>
                         <td className="py-4 px-6 text-right">
                           <div className="flex items-center justify-end gap-2">
+                            <button
+                              type="button"
+                              onClick={() => handleToggleFeaturedArticle(art)}
+                              className={`px-2.5 py-1 rounded border text-[11px] font-semibold transition-colors flex items-center gap-1 cursor-pointer ${
+                                art.isFeatured
+                                  ? 'bg-amber-100 hover:bg-amber-200 text-amber-900 border-amber-300'
+                                  : 'bg-white hover:bg-[#f5efe3] text-[#6b6048] border-[#d8ceb6]'
+                              }`}
+                              title={
+                                art.isFeatured
+                                  ? `Destacado en ${art.type || 'noticias'} (clic para quitar)`
+                                  : `Destacar como principal en ${art.type || 'noticias'}`
+                              }
+                            >
+                              <Star className={`w-3.5 h-3.5 ${art.isFeatured ? 'fill-amber-500 text-amber-600' : ''}`} />
+                              <span>{art.isFeatured ? 'Destacado' : 'Destacar'}</span>
+                            </button>
                             <Link
                               to={`/comunicacion?articulo=${art.id}`}
                               className="p-1.5 rounded bg-white text-[#4a5a22] border border-[#d8ceb6]"

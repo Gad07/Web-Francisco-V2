@@ -248,6 +248,7 @@ CREATE TABLE `cga_articles` (
   `journal` VARCHAR(255) DEFAULT '',
   `read_time_minutes` INT DEFAULT 5,
   `tags` VARCHAR(255) DEFAULT '',
+  `is_featured` TINYINT(1) DEFAULT 0,
   `status` VARCHAR(50) DEFAULT 'published',
   `published_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

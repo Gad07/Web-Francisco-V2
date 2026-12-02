@@ -302,6 +302,7 @@ function getArticlesRelational($pdo) {
                 'journal'                => !empty($r['journal']) ? $r['journal'] : '',
                 'readTime'               => $readTimeMin . ' min de lectura',
                 'tags'                   => !empty($r['tags']) ? explode(',', $r['tags']) : [],
+                'isFeatured'             => !empty($r['is_featured']),
                 'status'                 => $r['status'],
                 'date'                   => !empty($r['display_date']) ? $r['display_date'] : ($r['published_at'] ?? ''),
                 'publishedAt'            => $r['published_at'],

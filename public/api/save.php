@@ -176,7 +176,8 @@ try {
             'display_date'                => "VARCHAR(100) DEFAULT ''",
             'external_url'                => "VARCHAR(500) DEFAULT ''",
             'doi'                         => "VARCHAR(255) DEFAULT ''",
-            'journal'                     => "VARCHAR(255) DEFAULT ''"
+            'journal'                     => "VARCHAR(255) DEFAULT ''",
+            'is_featured'                 => "TINYINT(1) DEFAULT 0"
         ];
         foreach ($artCols as $col => $def) {
             ensureColumn($pdo, 'cga_articles', $col, $def);
@@ -520,7 +521,7 @@ try {
                         `hero_png_has_beige_overlay`, `hero_png_overlay_opacity`,
                         `hero_bg_image`, `hero_bg_opacity`, `hero_bg_overlay_opacity`,
                         `display_date`, `external_url`, `doi`, `journal`,
-                        `read_time_minutes`, `tags`, `status`, `published_at`
+                        `read_time_minutes`, `tags`, `is_featured`, `status`, `published_at`
                     ) VALUES (
                         :id, :alias, :slug, :title_es, :title_en, :excerpt_es, :excerpt_en,
                         :content_es, :content_en, :category, :category_es, :category_en,
@@ -530,7 +531,7 @@ try {
                         :hero_png_has_beige_overlay, :hero_png_overlay_opacity,
                         :hero_bg_image, :hero_bg_opacity, :hero_bg_overlay_opacity,
                         :display_date, :external_url, :doi, :journal,
-                        :read_time, :tags, :status, :published_at
+                        :read_time, :tags, :is_featured, :status, :published_at
                     )
                 ");
 
@@ -628,6 +629,7 @@ try {
                         ':journal'                   => $art['journal'] ?? '',
                         ':read_time'                 => $readTimeNum,
                         ':tags'                      => $tags,
+                        ':is_featured'               => !empty($art['isFeatured']) ? 1 : 0,
                         ':status'                    => $art['status'] ?? 'published',
                         ':published_at'              => $publishedAt
                     ]);

@@ -69,6 +69,23 @@ export function ArticlesProvider({ children }) {
     return saveDbCollection('articles', updated);
   };
 
+  const toggleFeaturedByType = (id) => {
+    const prev = articlesRef.current || [];
+    const target = prev.find((a) => a.id === id);
+    if (!target) return Promise.resolve({ ok: false, error: 'Artículo no encontrado' });
+    const targetType = target.type || 'noticias';
+    const nextFeatured = !target.isFeatured;
+    const updated = prev.map((a) => {
+      if ((a.type || 'noticias') !== targetType) return a;
+      if (a.id === id) return { ...a, isFeatured: nextFeatured };
+      return { ...a, isFeatured: false };
+    });
+    articlesRef.current = updated;
+    setArticles(updated);
+    saveStoredArticles(updated);
+    return saveDbCollection('articles', updated);
+  };
+
   const resetToDefaults = () => {
     articlesRef.current = [];
     setArticles([]);
@@ -83,6 +100,7 @@ export function ArticlesProvider({ children }) {
         getArticle,
         saveArticle,
         deleteArticle,
+        toggleFeaturedByType,
         resetToDefaults,
       }}
     >
