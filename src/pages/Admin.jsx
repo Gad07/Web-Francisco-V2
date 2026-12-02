@@ -2452,7 +2452,7 @@ export default function Admin() {
                         <ArticleBlockBuilder
                           blocks={editingArticle.blocks || normalizeArticleBlocks(editingArticle)}
                           onChange={(newBlocks) =>
-                            setEditingArticle({ ...editingArticle, blocks: newBlocks })
+                            setEditingArticle((prev) => (prev ? { ...prev, blocks: newBlocks } : prev))
                           }
                           defaultTemplate={editingArticle.detailLayout || 'classic'}
                           onTemplateChange={(tpl) =>

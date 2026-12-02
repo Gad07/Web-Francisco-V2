@@ -258,9 +258,10 @@ function getArticlesRelational($pdo) {
             }
 
             $rawCategory = $r['category'] ?? 'noticias';
-            $resolvedType = in_array(strtolower($rawCategory), $knownTypes) ? strtolower($rawCategory) : 'noticias';
-            $catEs = !empty($r['category_es']) ? $r['category_es'] : ($typeLabels[$resolvedType]['es'] ?? $rawCategory);
-            $catEn = !empty($r['category_en']) ? $r['category_en'] : ($typeLabels[$resolvedType]['en'] ?? $catEs);
+            $isKnownType = in_array(strtolower($rawCategory), $knownTypes);
+            $resolvedType = $isKnownType ? strtolower($rawCategory) : 'noticias';
+            $catEs = !empty($r['category_es']) ? $r['category_es'] : ($isKnownType ? $typeLabels[$resolvedType]['es'] : $rawCategory);
+            $catEn = !empty($r['category_en']) ? $r['category_en'] : ($isKnownType ? $typeLabels[$resolvedType]['en'] : $catEs);
 
             $img = !empty($r['hero_img']) ? $r['hero_img'] : '';
             $readTimeMin = (int)($r['read_time_minutes'] ?? 5) ?: 5;
