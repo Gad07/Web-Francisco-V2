@@ -17,8 +17,9 @@ const API_BASE = (typeof import.meta !== 'undefined' && import.meta.env && impor
  */
 export async function fetchAllDbData() {
   try {
-    const res = await fetch(`${API_BASE}/data.php?collection=all`, {
+    const res = await fetch(`${API_BASE}/data.php?collection=all&_t=${Date.now()}`, {
       method: 'GET',
+      cache: 'no-store',
       headers: {
         'Accept': 'application/json',
       },
@@ -85,7 +86,10 @@ export async function saveDbCollection(collection, data) {
     return { ok: true, remote: true };
   } catch (err) {
     console.warn(`[CGA API] Error enviando colección ${collection} a MySQL:`, err);
-    return { ok: true, offline: true, error: err.message };
+    if (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.DEV) {
+      return { ok: true, offline: true, error: err.message };
+    }
+    return { ok: false, offline: true, error: err.message || 'Error de red al guardar' };
   }
 }
 
