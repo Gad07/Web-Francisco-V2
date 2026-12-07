@@ -120,7 +120,7 @@ export default function PopUpRenderer({ popup, onClose, isPreview = false, isInl
             ? `relative w-full flex ${
                 corner === 'bottom-left' ? 'justify-start' : 'justify-end'
               } p-4 bg-[#ebe5d3] rounded-2xl border border-[#d8ceb6] min-h-[260px] items-end`
-            : `fixed z-50 p-4 sm:p-6 pointer-events-none ${
+            : `fixed z-[60] p-4 sm:p-6 pointer-events-none ${
                 corner === 'bottom-left' ? 'bottom-0 left-0' : 'bottom-0 right-0'
               }`
         }
@@ -204,7 +204,7 @@ export default function PopUpRenderer({ popup, onClose, isPreview = false, isInl
       className={
         isInline
           ? 'relative w-full flex items-center justify-center p-4 sm:p-6 bg-[#2d2618]/15 rounded-2xl border border-[#d8ceb6] overflow-hidden min-h-[420px]'
-          : 'fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/60 backdrop-blur-sm overflow-y-auto'
+          : 'fixed inset-0 z-[60] flex items-center justify-center p-4 sm:p-6 bg-black/60 backdrop-blur-sm overflow-y-auto'
       }
     >
       {/* ─────────────────────────────────────────────────────────────

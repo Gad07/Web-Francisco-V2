@@ -108,6 +108,7 @@ const INITIAL_EMPTY_POPUP = {
   secondaryCtaLink: '/contacto',
   cornerPosition: 'bottom-right',
   oncePerSession: false,
+  cooldownHours: 4, // Horas mínimas antes de volver a mostrarse
 };
 
 const INITIAL_EMPTY_ARTICLE = {
@@ -5729,6 +5730,39 @@ export default function Admin() {
                                     : 'Mostrar siempre que se cumpla la condición'}
                                 </span>
                               </label>
+                            </div>
+
+                            <div className="space-y-1.5 sm:col-span-2">
+                              <label className="font-bold text-[#4a5a22] uppercase tracking-wider flex items-center justify-between">
+                                <span>Cooldown entre apariciones</span>
+                                <span className="font-mono text-[#2d2618] font-bold">
+                                  {editingPopup.cooldownHours ?? 4} h
+                                </span>
+                              </label>
+                              <input
+                                type="range"
+                                min="0"
+                                max="24"
+                                step="1"
+                                value={editingPopup.cooldownHours ?? 4}
+                                onChange={(e) =>
+                                  setEditingPopup({
+                                    ...editingPopup,
+                                    cooldownHours: parseInt(e.target.value, 10),
+                                  })
+                                }
+                                className="w-full accent-[#4a5a22]"
+                              />
+                              <div className="flex justify-between text-[10px] text-[#6b6048]">
+                                <span>0 h (siempre)</span>
+                                <span>12 h</span>
+                                <span>24 h</span>
+                              </div>
+                              <p className="text-[10px] text-[#6b6048] leading-relaxed">
+                                Después de mostrarse, el pop-up no volverá a aparecer hasta que
+                                transcurra este tiempo (se guarda en el navegador del visitante).
+                                Recomendado: 3–4 h.
+                              </p>
                             </div>
                           </div>
                         </div>

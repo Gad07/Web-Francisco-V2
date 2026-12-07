@@ -289,15 +289,26 @@ export default function HeaderNav({
   const scrollY = useMotionValue(0);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [isDarkTheme, setIsDarkTheme] = useState(false);
 
   useEffect(() => {
     const handleModal = (e) => {
       setIsModalOpen(Boolean(e?.detail?.open));
     };
+    const handlePopup = (e) => {
+      setIsPopupOpen(Boolean(e?.detail?.open));
+    };
     window.addEventListener('cga:modal', handleModal);
-    return () => window.removeEventListener('cga:modal', handleModal);
+    window.addEventListener('cga:popup', handlePopup);
+    return () => {
+      window.removeEventListener('cga:modal', handleModal);
+      window.removeEventListener('cga:popup', handlePopup);
+    };
   }, []);
+
+  // La navbar se esconde para cualquier modal y también mientras hay un pop-up activo
+  const isNavHidden = isModalOpen || isPopupOpen;
 
   useEffect(() => {
     const handleScroll = () => {
@@ -390,15 +401,15 @@ export default function HeaderNav({
         id="main-nav"
         initial={false}
         animate={{
-          y: isModalOpen ? -45 : 0,
-          opacity: !isLoaded || isModalOpen ? 0 : 1,
+          y: isNavHidden ? -45 : 0,
+          opacity: !isLoaded || isNavHidden ? 0 : 1,
         }}
         transition={{
-          duration: isModalOpen ? 0.35 : 0.45,
+          duration: isNavHidden ? 0.35 : 0.45,
           ease: EASE_LUX,
         }}
         className={`fixed left-1/2 -translate-x-1/2 z-50 transition-[top,width,height,border-radius,padding,background-color,border-color,box-shadow,color] duration-500 ease-out ${
-          isModalOpen ? 'pointer-events-none' : ''
+          isNavHidden ? 'pointer-events-none' : ''
         } ${
           isDarkTheme ? 'text-[#f5efe3]' : 'text-[#2d2618]'
         } ${

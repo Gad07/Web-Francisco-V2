@@ -237,6 +237,7 @@ export const INITIAL_POPUPS_LIST = [
     secondaryCtaLink: '/nosotros',
     cornerPosition: 'bottom-right',
     oncePerSession: false,
+    cooldownHours: 4, // Horas mínimas antes de volver a mostrarse
   },
 ];
 

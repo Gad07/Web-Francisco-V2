@@ -1,6 +1,6 @@
 import React from 'react';
 import { useI18n } from '../i18n/index.jsx';
-import { Quote, Sparkles, CheckCircle2, AlertCircle, Image as ImageIcon } from 'lucide-react';
+import { CheckCircle2, AlertCircle } from 'lucide-react';
 import { formatDriveUrl } from '../utils/imageUtils.js';
 
 /**
@@ -73,311 +73,76 @@ export default function ArticleBlocksRenderer({ blocks = [], template = 'classic
                 const colCaption = t(col.caption || { es: '', en: '' });
                 const colType = col.type || 'text';
 
-                // ── DISEÑO PARA PLANTILLA 2: PORTADA INMERSIVA ──
-                if (template === 'immersive') {
-                  return (
-                    <div
-                      key={colKey}
-                      className="p-6 sm:p-7 rounded-3xl bg-[#1c1710] border border-[#3d3422] shadow-xl text-[#f5efe3] flex flex-col justify-between space-y-4 hover:border-[#a8bc65]/50 transition-all group"
-                    >
-                      <div className="space-y-3">
-                        {colBadge && (
-                          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#a8bc65] font-bold bg-[#a8bc65]/15 px-2.5 py-1 rounded-full inline-block">
-                            {colBadge}
-                          </span>
-                        )}
-
-                        {colType === 'stat' && col.statNumber && (
-                          <div className="space-y-1">
-                            <span className="font-serif text-5xl sm:text-6xl text-[#a8bc65] font-light leading-none block">
-                              {col.statNumber}
-                            </span>
-                            {colTitle && (
-                              <h4 className="text-xs uppercase font-bold tracking-widest text-[#d8ceb6] pt-1">
-                                {colTitle}
-                              </h4>
-                            )}
-                          </div>
-                        )}
-
-                        {colType === 'image' && col.image && (
-                          <div className="rounded-2xl overflow-hidden border border-white/15 bg-black/40 space-y-1">
-                            <img src={formatDriveUrl(col.image)} alt={colCaption || ''} className="w-full h-44 object-cover group-hover:scale-105 transition-transform duration-500" />
-                            {colCaption && (
-                              <p className="text-[11px] text-[#cdd2a6] italic p-2.5 text-center font-light">
-                                {colCaption}
-                              </p>
-                            )}
-                          </div>
-                        )}
-
-                        {colType === 'quote' && (
-                          <div className="border-l-2 border-[#a8bc65] pl-4 py-1 space-y-2">
-                            <p className="font-serif italic text-base sm:text-lg text-white font-light leading-snug">
-                              “{colText}”
-                            </p>
-                            {col.author && (
-                              <span className="text-[11px] uppercase tracking-wider text-[#a8bc65] font-bold block">
-                                — {col.author}
-                              </span>
-                            )}
-                          </div>
-                        )}
-
-                        {(colType === 'text' || colType === 'card') && (
-                          <>
-                            {colTitle && (
-                              <h4 className="font-serif text-xl font-light text-white leading-snug">
-                                {colTitle}
-                              </h4>
-                            )}
-                            {colText && (
-                              <p className="text-sm text-[#d8ceb6] font-light leading-relaxed">
-                                {colText}
-                              </p>
-                            )}
-                          </>
-                        )}
-
-                        {colType === 'stat' && colText && (
-                          <p className="text-xs text-[#d8ceb6]/90 font-light leading-relaxed pt-1">
-                            {colText}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  );
-                }
-
-                // ── DISEÑO PARA PLANTILLA 3: REVISTA SPLIT ──
-                if (template === 'split') {
-                  return (
-                    <div
-                      key={colKey}
-                      className="p-6 border-t-2 md:border-t-0 md:border-l-2 border-[#4a5a22]/30 flex flex-col justify-between space-y-3.5 bg-transparent group"
-                    >
-                      <div className="space-y-3">
-                        {colBadge && (
-                          <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-[#8a7e68] font-bold block">
-                            {colBadge}
-                          </span>
-                        )}
-
-                        {colType === 'stat' && col.statNumber && (
-                          <div className="space-y-1">
-                            <span className="font-serif text-5xl sm:text-6xl text-[#2d2618] font-light leading-none block">
-                              {col.statNumber}
-                            </span>
-                            {colTitle && (
-                              <h4 className="text-xs uppercase font-bold tracking-widest text-[#4a5a22] pt-1">
-                                {colTitle}
-                              </h4>
-                            )}
-                          </div>
-                        )}
-
-                        {colType === 'image' && col.image && (
-                          <div className="rounded-xl overflow-hidden border border-[#d8ceb6] bg-[#2d2618]">
-                            <img src={formatDriveUrl(col.image)} alt={colCaption || ''} className="w-full h-40 object-cover" loading="lazy" />
-                            {colCaption && (
-                              <p className="text-[11px] text-[#7a6e58] italic p-2 text-center">
-                                {colCaption}
-                              </p>
-                            )}
-                          </div>
-                        )}
-
-                        {colType === 'quote' && (
-                          <div className="border-l-2 border-[#4a5a22] pl-3 py-1 space-y-1">
-                            <p className="font-serif italic text-base text-[#4a5a22] leading-snug">
-                              “{colText}”
-                            </p>
-                            {col.author && (
-                              <span className="text-[10px] uppercase tracking-wider text-[#8a7e68] font-semibold block">
-                                — {col.author}
-                              </span>
-                            )}
-                          </div>
-                        )}
-
-                        {(colType === 'text' || colType === 'card') && (
-                          <>
-                            {colTitle && (
-                              <h4 className="font-serif text-xl font-normal text-[#2d2618] leading-tight">
-                                {colTitle}
-                              </h4>
-                            )}
-                            {colText && (
-                              <p className="text-sm text-[#5c523e] font-light leading-relaxed">
-                                {colText}
-                              </p>
-                            )}
-                          </>
-                        )}
-
-                        {colType === 'stat' && colText && (
-                          <p className="text-xs text-[#6b6048] font-light leading-relaxed">
-                            {colText}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  );
-                }
-
-                // ── DISEÑO PARA PLANTILLA 4: STORYTELLING VISUAL ──
-                if (template === 'story') {
-                  return (
-                    <div
-                      key={colKey}
-                      className="p-7 rounded-3xl bg-[#f5efe3] border-2 border-[#d8ceb6] hover:border-[#4a5a22] shadow-xs hover:shadow-md flex flex-col justify-between space-y-4 transition-all relative overflow-hidden group"
-                    >
-                      <div className="space-y-3.5">
-                        <div className="flex items-center justify-between">
-                          {colBadge ? (
-                            <span className="px-3 py-1 rounded-full bg-[#4a5a22] text-[#f5efe3] text-[10px] font-mono font-bold tracking-widest uppercase">
-                              {colBadge}
-                            </span>
-                          ) : (
-                            <span className="w-7 h-7 rounded-full bg-[#4a5a22]/15 text-[#4a5a22] font-serif text-xs font-bold flex items-center justify-center">
-                              0{cIdx + 1}
-                            </span>
-                          )}
-                        </div>
-
-                        {colType === 'stat' && col.statNumber && (
-                          <div className="space-y-1.5">
-                            <span className="font-serif text-5xl sm:text-6xl text-[#4a5a22] font-normal leading-none block">
-                              {col.statNumber}
-                            </span>
-                            {colTitle && (
-                              <h4 className="font-serif text-base text-[#2d2618] font-medium leading-snug">
-                                {colTitle}
-                              </h4>
-                            )}
-                          </div>
-                        )}
-
-                        {colType === 'image' && col.image && (
-                          <div className="rounded-2xl overflow-hidden border border-[#d8ceb6] shadow-2xs">
-                            <img src={formatDriveUrl(col.image)} alt={colCaption || ''} className="w-full h-44 object-cover group-hover:scale-105 transition-transform duration-500" />
-                            {colCaption && (
-                              <p className="text-[11px] text-[#7a6e58] italic p-2 text-center bg-[#eae4d2]/50">
-                                {colCaption}
-                              </p>
-                            )}
-                          </div>
-                        )}
-
-                        {colType === 'quote' && (
-                          <div className="p-4 rounded-2xl bg-[#4a5a22] text-[#f5efe3] space-y-2">
-                            <p className="font-serif italic text-base leading-snug">
-                              “{colText}”
-                            </p>
-                            {col.author && (
-                              <span className="text-[10px] uppercase tracking-wider text-[#cdd2a6] font-semibold block">
-                                — {col.author}
-                              </span>
-                            )}
-                          </div>
-                        )}
-
-                        {(colType === 'text' || colType === 'card') && (
-                          <>
-                            {colTitle && (
-                              <h4 className="font-serif text-xl text-[#2d2618] font-medium leading-snug">
-                                {colTitle}
-                              </h4>
-                            )}
-                            {colText && (
-                              <p className="text-sm sm:text-base text-[#3d3422] font-light leading-relaxed">
-                                {colText}
-                              </p>
-                            )}
-                          </>
-                        )}
-
-                        {colType === 'stat' && colText && (
-                          <p className="text-xs sm:text-sm text-[#4a402d] font-light leading-relaxed">
-                            {colText}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  );
-                }
-
-                // ── DISEÑO POR DEFECTO / PLANTILLA 1: EDITORIAL CLÁSICO ──
                 return (
-                  <div
-                    key={colKey}
-                    className="p-6 rounded-2xl bg-[#eae4d2]/70 border border-[#d8ceb6] shadow-2xs flex flex-col justify-between space-y-3.5 transition-all hover:border-[#4a5a22]/60 hover:bg-[#eae4d2] group"
-                  >
-                    <div className="space-y-3">
-                      {colBadge && (
-                        <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#4a5a22] font-bold bg-[#4a5a22]/10 px-2.5 py-1 rounded-full inline-block">
-                          {colBadge}
+                  <div key={colKey} className="flex flex-col gap-4">
+                    {colBadge && (
+                      <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-[#4a5a22] font-bold block">
+                        {colBadge}
+                      </span>
+                    )}
+
+                    {colType === 'stat' && col.statNumber && (
+                      <div className="space-y-1">
+                        <span className="font-serif text-5xl sm:text-6xl text-[#4a5a22] font-light leading-none block">
+                          {col.statNumber}
                         </span>
-                      )}
+                        {colTitle && (
+                          <h4 className="text-xs uppercase font-bold tracking-widest text-[#2d2618] pt-1">
+                            {colTitle}
+                          </h4>
+                        )}
+                      </div>
+                    )}
 
-                      {colType === 'stat' && col.statNumber && (
-                        <div className="space-y-1">
-                          <span className="font-serif text-4xl sm:text-5xl text-[#4a5a22] font-normal leading-none block">
-                            {col.statNumber}
-                          </span>
-                          {colTitle && (
-                            <h4 className="font-serif text-base text-[#2d2618] font-semibold leading-snug pt-1">
-                              {colTitle}
-                            </h4>
-                          )}
-                        </div>
-                      )}
+                    {colType === 'image' && col.image && (
+                      <figure className="space-y-2">
+                        <img
+                          src={formatDriveUrl(col.image)}
+                          alt={colCaption || ''}
+                          className="block w-full h-auto rounded-xl"
+                          loading="lazy"
+                        />
+                        {colCaption && (
+                          <figcaption className="text-[11px] italic text-[#7a6e58] text-center">
+                            {colCaption}
+                          </figcaption>
+                        )}
+                      </figure>
+                    )}
 
-                      {colType === 'image' && col.image && (
-                        <div className="rounded-xl overflow-hidden border border-[#d8ceb6] bg-[#2d2618] shadow-xs">
-                          <img src={formatDriveUrl(col.image)} alt={colCaption || ''} className="w-full h-40 object-cover" />
-                          {colCaption && (
-                            <p className="text-[11px] text-[#7a6e58] italic p-2 text-center font-light">
-                              {colCaption}
-                            </p>
-                          )}
-                        </div>
-                      )}
-
-                      {colType === 'quote' && (
-                        <div className="p-4 rounded-xl bg-[#f5efe3] border-l-2 border-[#4a5a22] shadow-2xs space-y-1">
-                          <p className="font-serif italic text-sm text-[#2d2618] leading-snug">
-                            “{colText}”
-                          </p>
-                          {col.author && (
-                            <span className="text-[10px] uppercase tracking-wider text-[#4a5a22] font-bold block pt-1">
-                              — {col.author}
-                            </span>
-                          )}
-                        </div>
-                      )}
-
-                      {(colType === 'text' || colType === 'card') && (
-                        <>
-                          {colTitle && (
-                            <h4 className="font-serif text-lg font-normal text-[#2d2618] leading-snug">
-                              {colTitle}
-                            </h4>
-                          )}
-                          {colText && (
-                            <p className="text-sm text-[#4a402d] font-light leading-relaxed">
-                              {colText}
-                            </p>
-                          )}
-                        </>
-                      )}
-
-                      {colType === 'stat' && colText && (
-                        <p className="text-xs text-[#5c523e] font-light leading-relaxed">
-                          {colText}
+                    {colType === 'quote' && (
+                      <blockquote className="border-l-2 border-[#4a5a22]/50 pl-4 py-1 space-y-2">
+                        <p className="font-serif italic text-base sm:text-lg text-[#2d2618] font-light leading-snug">
+                          “{colText}”
                         </p>
-                      )}
-                    </div>
+                        {col.author && (
+                          <span className="text-[11px] uppercase tracking-wider text-[#4a5a22] font-bold block">
+                            — {col.author}
+                          </span>
+                        )}
+                      </blockquote>
+                    )}
+
+                    {(colType === 'text' || colType === 'card') && (
+                      <>
+                        {colTitle && (
+                          <h4 className="font-serif text-lg sm:text-xl text-[#2d2618] font-medium leading-snug">
+                            {colTitle}
+                          </h4>
+                        )}
+                        {colText && (
+                          <p className="text-sm sm:text-base text-[#5c523e] font-light leading-relaxed">
+                            {colText}
+                          </p>
+                        )}
+                      </>
+                    )}
+
+                    {colType === 'stat' && colText && (
+                      <p className="text-sm text-[#5c523e] font-light leading-relaxed">
+                        {colText}
+                      </p>
+                    )}
                   </div>
                 );
               })}

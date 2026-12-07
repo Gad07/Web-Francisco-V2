@@ -5,6 +5,47 @@ import { X, ArrowRight } from 'lucide-react';
 import { useSiteSettings } from '../context/SiteSettingsContext.jsx';
 import PopUpRenderer from './PopUpRenderer.jsx';
 
+// Tiempo mínimo entre apariciones del mismo pop-up (por defecto 4 horas).
+// Se puede ajustar por pop-up desde el panel de administración (cooldownHours).
+const DEFAULT_POPUP_COOLDOWN_HOURS = 4;
+
+const getCooldownHours = (popup) => {
+  const hours = Number(popup?.cooldownHours);
+  if (Number.isFinite(hours) && hours >= 0) return hours;
+  return DEFAULT_POPUP_COOLDOWN_HOURS;
+};
+
+const getCooldownKey = (popupId) => `cga_popup_cooldown_${popupId}`;
+
+/**
+ * Devuelve true si el pop-up todavía está en su periodo de enfriamiento.
+ * Se guarda en localStorage (persiste entre visitas y recargas).
+ */
+const isPopupInCooldown = (popup) => {
+  const hours = getCooldownHours(popup);
+  if (!popup?.id || hours <= 0) return false;
+  try {
+    const until = Number(localStorage.getItem(getCooldownKey(popup.id)));
+    return Number.isFinite(until) && until > Date.now();
+  } catch {
+    return false;
+  }
+};
+
+/** Marca el pop-up como mostrado, iniciando su cooldown. */
+const startPopupCooldown = (popup) => {
+  const hours = getCooldownHours(popup);
+  if (!popup?.id || hours <= 0) return;
+  try {
+    localStorage.setItem(
+      getCooldownKey(popup.id),
+      String(Date.now() + hours * 60 * 60 * 1000)
+    );
+  } catch {
+    /* localStorage no disponible (modo privado / permisos) */
+  }
+};
+
 export default function SiteNotificationSystem() {
   const { siteSettings, getActivePopupForRoute } = useSiteSettings();
   const location = useLocation();
@@ -14,6 +55,23 @@ export default function SiteNotificationSystem() {
   const popupTriggeredRef = useRef(false);
 
   const isAdmin = location.pathname.startsWith('/admin');
+
+  // Avisa a la navbar (u otros componentes) que hay un pop-up abierto,
+  // para que se oculte mientras esté visible.
+  useEffect(() => {
+    window.dispatchEvent(
+      new CustomEvent('cga:popup', { detail: { open: popupOpen } })
+    );
+  }, [popupOpen]);
+
+  // Al desmontar, garantiza que la navbar vuelva a mostrarse.
+  useEffect(() => {
+    return () => {
+      window.dispatchEvent(
+        new CustomEvent('cga:popup', { detail: { open: false } })
+      );
+    };
+  }, []);
 
   // Evaluar pop-up activo en la ruta actual
   useEffect(() => {
@@ -37,10 +95,16 @@ export default function SiteNotificationSystem() {
       return;
     }
 
+    // Cooldown: no volver a mostrar el mismo pop-up hasta que expire su ventana.
+    if (isPopupInCooldown(popup)) {
+      return;
+    }
+
     const triggerPopup = () => {
       if (popupTriggeredRef.current) return;
       popupTriggeredRef.current = true;
       setPopupOpen(true);
+      startPopupCooldown(popup);
       if (popup.oncePerSession) {
         sessionStorage.setItem(sessionKey, 'true');
       }
