@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { X, ArrowRight, ShieldCheck, Bell } from 'lucide-react';
@@ -17,6 +17,20 @@ const POPUP_TRANSLATIONS_EN = {
 
 export default function PopUpRenderer({ popup, onClose, isPreview = false, isInline = false }) {
   const { lang, t } = useI18n();
+
+  // Ratio real de la fotografía (ancho / alto) para adaptar el layout del pop-up
+  const [imageRatio, setImageRatio] = useState(null);
+
+  useEffect(() => {
+    setImageRatio(null);
+  }, [popup?.image]);
+
+  const handleImageLoad = (e) => {
+    const { naturalWidth, naturalHeight } = e.currentTarget;
+    if (naturalWidth > 0 && naturalHeight > 0) {
+      setImageRatio(naturalWidth / naturalHeight);
+    }
+  };
 
   if (!popup || (!popup.enabled && !isPreview && !isInline)) return null;
 
@@ -67,6 +81,12 @@ export default function PopUpRenderer({ popup, onClose, isPreview = false, isInl
 
   // Ajuste de la fotografía principal: 'contain' (imagen completa, sin recortes) | 'cover' (rellena el marco)
   const imageFit = popup.imageFit === 'cover' ? 'cover' : 'contain';
+
+  // Adaptación dinámica según la orientación real de la imagen:
+  // - Vertical / flyer → el modal se vuelve estrecho y apila imagen arriba + texto abajo
+  // - Horizontal / cuadrada → se mantiene el layout de dos columnas con imagen grande
+  const isPortraitImage = imageRatio !== null && imageRatio < 0.95;
+  const useStackedLayout = imageFit === 'contain' && isPortraitImage;
 
   // Helper para verificar si un color hexadecimal es oscuro
   const isDarkBg = (hex) => {
@@ -194,7 +214,11 @@ export default function PopUpRenderer({ popup, onClose, isPreview = false, isInl
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
           transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-          className="relative w-full max-w-lg rounded-3xl bg-[#f5efe3] text-[#2d2618] border border-[#d8ceb6] shadow-2xl overflow-hidden"
+          className={`relative w-full rounded-3xl bg-[#f5efe3] text-[#2d2618] border border-[#d8ceb6] shadow-2xl overflow-hidden ${
+            imageFit === 'contain' && isPortraitImage
+              ? 'max-w-sm sm:max-w-md md:max-w-lg'
+              : 'max-w-lg sm:max-w-xl md:max-w-2xl'
+          }`}
         >
           <button
             onClick={onClose}
@@ -212,10 +236,13 @@ export default function PopUpRenderer({ popup, onClose, isPreview = false, isInl
               <img
                 src={popup.image}
                 alt=""
+                onLoad={handleImageLoad}
                 className={
                   imageFit === 'cover'
                     ? 'absolute inset-0 w-full h-full object-cover'
-                    : 'block w-full h-auto max-h-[45vh] object-contain p-4 sm:p-6'
+                    : `block w-full h-auto object-contain p-3 sm:p-5 ${
+                        isPortraitImage ? 'max-h-[72vh]' : 'max-h-[60vh]'
+                      }`
                 }
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#f5efe3] via-transparent to-transparent pointer-events-none" />
@@ -263,7 +290,11 @@ export default function PopUpRenderer({ popup, onClose, isPreview = false, isInl
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
           transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-          className="relative w-full max-w-2xl sm:max-w-3xl rounded-3xl bg-[#f5efe3] text-[#2d2618] border border-[#d8ceb6] shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12 items-stretch"
+          className={`relative w-full rounded-3xl bg-[#f5efe3] text-[#2d2618] border border-[#d8ceb6] shadow-2xl overflow-hidden grid grid-cols-1 items-stretch ${
+            useStackedLayout
+              ? 'max-w-sm sm:max-w-md md:max-w-lg'
+              : 'max-w-2xl sm:max-w-3xl md:max-w-5xl lg:max-w-6xl md:grid-cols-12 md:min-h-[min(82vh,620px)] lg:min-h-[min(82vh,700px)]'
+          }`}
         >
           <button
             onClick={onClose}
@@ -272,27 +303,36 @@ export default function PopUpRenderer({ popup, onClose, isPreview = false, isInl
             <X className="w-4 h-4" />
           </button>
 
-          {/* Columna Izquierda: Imagen limpia (completa o recortada según el ajuste elegido) */}
+          {/* Columna Izquierda / Superior: Imagen limpia (completa o recortada según el ajuste elegido) */}
           <div
-            className={`md:col-span-5 relative w-full overflow-hidden bg-[#eae4d2] flex items-center justify-center ${
-              imageFit === 'cover'
-                ? 'h-56 md:h-auto min-h-[240px] md:min-h-full md:self-stretch'
-                : 'md:min-h-[320px] md:self-stretch'
+            className={`relative w-full overflow-hidden bg-[#eae4d2] flex items-center justify-center ${
+              useStackedLayout
+                ? ''
+                : imageFit === 'cover'
+                ? 'md:col-span-7 h-56 md:h-auto min-h-[240px] md:min-h-full md:self-stretch'
+                : 'md:col-span-7 md:min-h-[320px] md:self-stretch'
             }`}
           >
             <img
               src={popup.image || 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=800&fit=crop'}
               alt=""
+              onLoad={handleImageLoad}
               className={
-                imageFit === 'cover'
+                useStackedLayout
+                  ? 'block w-full h-auto max-h-[72vh] object-contain'
+                  : imageFit === 'cover'
                   ? 'absolute inset-0 w-full h-full object-cover'
-                  : 'block w-full h-auto max-h-[60vh] md:max-h-[78vh] object-contain p-3 sm:p-4'
+                  : 'block w-full h-auto max-h-[65vh] object-contain p-3 sm:p-4 md:absolute md:inset-0 md:h-full md:w-full md:max-h-none'
               }
             />
           </div>
 
           {/* Columna Derecha: Contenido Editorial */}
-          <div className="md:col-span-7 p-6 sm:p-8 space-y-4 flex flex-col justify-between">
+          <div
+            className={`${
+              useStackedLayout ? '' : 'md:col-span-5'
+            } p-6 sm:p-8 lg:p-10 space-y-4 flex flex-col justify-between`}
+          >
             <div className="space-y-3">
               <h3 className="font-serif text-xl sm:text-2xl text-[#2d2618] font-medium leading-snug">
                 {title}
