@@ -83,10 +83,12 @@ export default function PopUpRenderer({ popup, onClose, isPreview = false, isInl
   const imageFit = popup.imageFit === 'cover' ? 'cover' : 'contain';
 
   // Adaptación dinámica según la orientación real de la imagen:
-  // - Vertical / flyer → el modal se vuelve estrecho y apila imagen arriba + texto abajo
-  // - Horizontal / cuadrada → se mantiene el layout de dos columnas con imagen grande
+  // - Vertical / flyer → modal estrecho, imagen a todo el ancho y texto debajo
+  // - Panorámica → modal ancho, imagen a todo el ancho y texto debajo
+  // - Horizontal / cuadrada → dos columnas, con la imagen definiendo el alto (sin franjas)
   const isPortraitImage = imageRatio !== null && imageRatio < 0.95;
-  const useStackedLayout = imageFit === 'contain' && isPortraitImage;
+  const isPanoramicImage = imageRatio !== null && imageRatio >= 1.65;
+  const useStackedLayout = imageFit === 'contain' && (isPortraitImage || isPanoramicImage);
 
   // Helper para verificar si un color hexadecimal es oscuro
   const isDarkBg = (hex) => {
@@ -214,9 +216,11 @@ export default function PopUpRenderer({ popup, onClose, isPreview = false, isInl
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
           transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-          className={`relative w-full rounded-3xl bg-[#f5efe3] text-[#2d2618] border border-[#d8ceb6] shadow-2xl overflow-hidden ${
+          className={`relative w-full my-auto rounded-3xl bg-[#f5efe3] text-[#2d2618] border border-[#d8ceb6] shadow-2xl overflow-hidden ${
             imageFit === 'contain' && isPortraitImage
               ? 'max-w-sm sm:max-w-md md:max-w-lg'
+              : isPanoramicImage
+              ? 'max-w-2xl md:max-w-3xl'
               : 'max-w-lg sm:max-w-xl md:max-w-2xl'
           }`}
         >
@@ -240,9 +244,7 @@ export default function PopUpRenderer({ popup, onClose, isPreview = false, isInl
                 className={
                   imageFit === 'cover'
                     ? 'absolute inset-0 w-full h-full object-cover'
-                    : `block w-full h-auto object-contain p-3 sm:p-5 ${
-                        isPortraitImage ? 'max-h-[72vh]' : 'max-h-[60vh]'
-                      }`
+                    : 'block w-full h-auto'
                 }
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#f5efe3] via-transparent to-transparent pointer-events-none" />
@@ -250,11 +252,11 @@ export default function PopUpRenderer({ popup, onClose, isPreview = false, isInl
           )}
 
           <div className="p-6 sm:p-8 space-y-4">
-            <h3 className="font-serif text-xl sm:text-2xl text-[#2d2618] font-medium leading-snug">
+            <h3 className="font-serif text-2xl sm:text-3xl text-[#2d2618] font-medium leading-snug">
               {title}
             </h3>
 
-            <p className="text-xs sm:text-sm text-[#5a503a] font-light leading-relaxed">
+            <p className="text-sm sm:text-base text-[#5a503a] font-light leading-relaxed">
               {message}
             </p>
 
@@ -263,15 +265,15 @@ export default function PopUpRenderer({ popup, onClose, isPreview = false, isInl
                 <Link
                   to={popup.ctaLink}
                   onClick={onClose}
-                  className="w-full py-3 px-5 rounded-xl bg-[#4a5a22] hover:bg-[#384519] text-[#f5efe3] font-bold text-xs uppercase tracking-wider transition-all shadow-md text-center flex items-center justify-center gap-2"
+                  className="w-full py-3.5 px-5 rounded-xl bg-[#4a5a22] hover:bg-[#384519] text-[#f5efe3] font-bold text-xs sm:text-sm uppercase tracking-wider transition-all shadow-md text-center flex items-center justify-center gap-2"
                 >
                   <span>{ctaText}</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <ArrowRight className="w-4 h-4" />
                 </Link>
               ) : (
                 <button
                   onClick={onClose}
-                  className="w-full py-3 px-5 rounded-xl bg-[#4a5a22] hover:bg-[#384519] text-[#f5efe3] font-bold text-xs uppercase tracking-wider text-center transition-colors shadow-md"
+                  className="w-full py-3.5 px-5 rounded-xl bg-[#4a5a22] hover:bg-[#384519] text-[#f5efe3] font-bold text-xs sm:text-sm uppercase tracking-wider text-center transition-colors shadow-md"
                 >
                   {t({ es: 'Entendido / Cerrar Aviso', en: 'Understood / Close Notice' })}
                 </button>
@@ -290,10 +292,16 @@ export default function PopUpRenderer({ popup, onClose, isPreview = false, isInl
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
           transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-          className={`relative w-full rounded-3xl bg-[#f5efe3] text-[#2d2618] border border-[#d8ceb6] shadow-2xl overflow-hidden grid grid-cols-1 items-stretch ${
+          className={`relative w-full my-auto rounded-3xl bg-[#f5efe3] text-[#2d2618] border border-[#d8ceb6] shadow-2xl overflow-hidden grid grid-cols-1 items-stretch ${
             useStackedLayout
-              ? 'max-w-sm sm:max-w-md md:max-w-lg'
-              : 'max-w-2xl sm:max-w-3xl md:max-w-5xl lg:max-w-6xl md:grid-cols-12 md:min-h-[min(82vh,620px)] lg:min-h-[min(82vh,700px)]'
+              ? isPanoramicImage
+                ? 'max-w-2xl sm:max-w-3xl md:max-w-4xl'
+                : 'max-w-sm sm:max-w-md md:max-w-lg'
+              : `max-w-2xl sm:max-w-3xl md:max-w-5xl lg:max-w-6xl md:grid-cols-12 ${
+                  imageFit === 'cover'
+                    ? 'md:min-h-[min(82vh,620px)] lg:min-h-[min(82vh,700px)]'
+                    : ''
+                }`
           }`}
         >
           <button
@@ -303,14 +311,14 @@ export default function PopUpRenderer({ popup, onClose, isPreview = false, isInl
             <X className="w-4 h-4" />
           </button>
 
-          {/* Columna Izquierda / Superior: Imagen limpia (completa o recortada según el ajuste elegido) */}
+          {/* Columna Izquierda / Superior: la imagen define el tamaño (sin franjas) */}
           <div
             className={`relative w-full overflow-hidden bg-[#eae4d2] flex items-center justify-center ${
               useStackedLayout
                 ? ''
                 : imageFit === 'cover'
                 ? 'md:col-span-7 h-56 md:h-auto min-h-[240px] md:min-h-full md:self-stretch'
-                : 'md:col-span-7 md:min-h-[320px] md:self-stretch'
+                : 'md:col-span-7'
             }`}
           >
             <img
@@ -319,10 +327,10 @@ export default function PopUpRenderer({ popup, onClose, isPreview = false, isInl
               onLoad={handleImageLoad}
               className={
                 useStackedLayout
-                  ? 'block w-full h-auto max-h-[72vh] object-contain'
+                  ? 'block w-full h-auto'
                   : imageFit === 'cover'
                   ? 'absolute inset-0 w-full h-full object-cover'
-                  : 'block w-full h-auto max-h-[65vh] object-contain p-3 sm:p-4 md:absolute md:inset-0 md:h-full md:w-full md:max-h-none'
+                  : 'block w-full h-auto'
               }
             />
           </div>
@@ -331,32 +339,32 @@ export default function PopUpRenderer({ popup, onClose, isPreview = false, isInl
           <div
             className={`${
               useStackedLayout ? '' : 'md:col-span-5'
-            } p-6 sm:p-8 lg:p-10 space-y-4 flex flex-col justify-between`}
+            } p-6 sm:p-8 lg:p-10 flex flex-col justify-center gap-5`}
           >
             <div className="space-y-3">
-              <h3 className="font-serif text-xl sm:text-2xl text-[#2d2618] font-medium leading-snug">
+              <h3 className="font-serif text-2xl sm:text-3xl text-[#2d2618] font-medium leading-snug">
                 {title}
               </h3>
 
-              <p className="text-xs sm:text-sm text-[#5a503a] font-light leading-relaxed">
+              <p className="text-sm sm:text-base text-[#5a503a] font-light leading-relaxed">
                 {message}
               </p>
             </div>
 
-            <div className="pt-4">
+            <div className="pt-1">
               {showCta ? (
                 <Link
                   to={popup.ctaLink}
                   onClick={onClose}
-                  className="w-full py-3.5 px-5 rounded-xl bg-[#4a5a22] hover:bg-[#384519] text-[#f5efe3] font-bold text-xs uppercase tracking-wider transition-all shadow-md text-center flex items-center justify-center gap-2"
+                  className="w-full py-4 px-5 rounded-xl bg-[#4a5a22] hover:bg-[#384519] text-[#f5efe3] font-bold text-xs sm:text-sm uppercase tracking-wider transition-all shadow-md text-center flex items-center justify-center gap-2"
                 >
                   <span>{ctaText}</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <ArrowRight className="w-4 h-4" />
                 </Link>
               ) : (
                 <button
                   onClick={onClose}
-                  className="w-full py-3.5 px-5 rounded-xl bg-[#4a5a22] hover:bg-[#384519] text-[#f5efe3] font-bold text-xs uppercase tracking-wider text-center transition-colors shadow-md"
+                  className="w-full py-4 px-5 rounded-xl bg-[#4a5a22] hover:bg-[#384519] text-[#f5efe3] font-bold text-xs sm:text-sm uppercase tracking-wider text-center transition-colors shadow-md"
                 >
                   {t({ es: 'Cerrar Aviso', en: 'Close Notice' })}
                 </button>
@@ -427,7 +435,7 @@ export default function PopUpRenderer({ popup, onClose, isPreview = false, isInl
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
             style={bgStyle}
-            className={`relative w-full max-w-lg rounded-3xl ${textColor} border border-[#d8ceb6] shadow-2xl p-7 sm:p-10 space-y-5 overflow-hidden`}
+            className={`relative w-full my-auto max-w-lg rounded-3xl ${textColor} border border-[#d8ceb6] shadow-2xl p-7 sm:p-10 space-y-5 overflow-hidden`}
           >
             {/* 1. IMAGEN DE FONDO TOTAL */}
             {bgType === 'image' && (popup.bgImage || popup.image) && (
