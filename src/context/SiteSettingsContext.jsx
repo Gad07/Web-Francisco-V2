@@ -219,6 +219,7 @@ export const INITIAL_POPUPS_LIST = [
       en: 'Discover our international biocultural custody initiatives, environmental diplomacy and territorial leadership training.',
     },
     image: 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=800&fit=crop&auto=format',
+    imageFit: 'contain', // 'contain' (imagen completa, sin recortes) | 'cover' (rellena el marco)
     pngElement: '/imagenes/Rama 2.svg',
     highlightBadge: {
       es: 'Mensaje Institucional',

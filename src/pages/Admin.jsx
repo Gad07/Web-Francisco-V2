@@ -90,6 +90,7 @@ const INITIAL_EMPTY_POPUP = {
     en: 'Explanatory text detailing the key aspects of the institutional announcement or program.',
   },
   image: 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=800&fit=crop&auto=format',
+  imageFit: 'contain', // 'contain' (imagen completa, sin recortes) | 'cover' (rellena el marco)
   pngElement: '/imagenes/Rama 2.svg',
   highlightBadge: {
     es: 'Aviso Institucional',
@@ -6300,23 +6301,81 @@ export default function Admin() {
                           })()}
 
                           {editingPopup.designType !== 'botanical-solid' && (
-                            <div className="pt-2 space-y-1.5 text-xs">
-                              <label className="font-bold text-[#4a5a22] uppercase tracking-wider">
-                                URL de Fotografía Principal del Pop-up
-                              </label>
-                              <input
-                                type="url"
-                                value={editingPopup.image || ''}
-                                onChange={(e) =>
-                                  setEditingPopup({
-                                    ...editingPopup,
-                                    image: e.target.value,
-                                  })
-                                }
-                                placeholder="https://images.unsplash.com/..."
-                                className="w-full px-4 py-3 rounded-xl bg-white border border-[#d8ceb6] text-sm text-[#2d2618] focus:outline-none focus:border-[#4a5a22] shadow-xs"
-                              />
-                            </div>
+                            <>
+                              <div className="pt-2 space-y-1.5 text-xs">
+                                <label className="font-bold text-[#4a5a22] uppercase tracking-wider">
+                                  URL de Fotografía Principal del Pop-up
+                                </label>
+                                <input
+                                  type="url"
+                                  value={editingPopup.image || ''}
+                                  onChange={(e) =>
+                                    setEditingPopup({
+                                      ...editingPopup,
+                                      image: e.target.value,
+                                    })
+                                  }
+                                  placeholder="https://images.unsplash.com/..."
+                                  className="w-full px-4 py-3 rounded-xl bg-white border border-[#d8ceb6] text-sm text-[#2d2618] focus:outline-none focus:border-[#4a5a22] shadow-xs"
+                                />
+                              </div>
+
+                              <div className="pt-1 space-y-2 text-xs">
+                                <label className="font-bold text-[#4a5a22] uppercase tracking-wider flex items-center gap-2">
+                                  <ImageIcon className="w-3.5 h-3.5" />
+                                  <span>Ajuste de la Fotografía (evitar recortes)</span>
+                                </label>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                  {[
+                                    {
+                                      id: 'contain',
+                                      title: 'Imagen completa',
+                                      desc: 'Se muestra entera, sin recortes',
+                                    },
+                                    {
+                                      id: 'cover',
+                                      title: 'Rellenar marco',
+                                      desc: 'Cubre todo el espacio (recorta)',
+                                    },
+                                  ].map((fit) => {
+                                    const isSelected =
+                                      (editingPopup.imageFit || 'contain') === fit.id;
+                                    return (
+                                      <button
+                                        key={fit.id}
+                                        type="button"
+                                        onClick={() =>
+                                          setEditingPopup({
+                                            ...editingPopup,
+                                            imageFit: fit.id,
+                                          })
+                                        }
+                                        className={`p-3 rounded-xl border text-left transition-all ${
+                                          isSelected
+                                            ? 'bg-[#4a5a22] text-[#f5efe3] border-[#4a5a22] shadow-xs'
+                                            : 'bg-white text-[#2d2618] border-[#d8ceb6] hover:border-[#6b6048]'
+                                        }`}
+                                      >
+                                        <div className="font-bold text-[11px] flex items-center justify-between gap-2">
+                                          <span>{fit.title}</span>
+                                          {isSelected && <Check className="w-3.5 h-3.5" />}
+                                        </div>
+                                        <div
+                                          className={`text-[10px] mt-0.5 ${
+                                            isSelected ? 'text-[#f5efe3]/80' : 'text-[#6b6048]'
+                                          }`}
+                                        >
+                                          {fit.desc}
+                                        </div>
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                                <p className="text-[10px] text-[#6b6048] leading-relaxed">
+                                  Recomendado «Imagen completa» para flyers, carteles o piezas con texto.
+                                </p>
+                              </div>
+                            </>
                           )}
                         </div>
 

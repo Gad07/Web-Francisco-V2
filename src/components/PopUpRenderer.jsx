@@ -65,6 +65,9 @@ export default function PopUpRenderer({ popup, onClose, isPreview = false, isInl
   const corner = popup.cornerPosition || 'bottom-right';
   const showCta = popup.hasCtaButton !== false && Boolean(ctaText) && Boolean(popup.ctaLink);
 
+  // Ajuste de la fotografía principal: 'contain' (imagen completa, sin recortes) | 'cover' (rellena el marco)
+  const imageFit = popup.imageFit === 'cover' ? 'cover' : 'contain';
+
   // Helper para verificar si un color hexadecimal es oscuro
   const isDarkBg = (hex) => {
     if (!hex) return false;
@@ -121,7 +124,9 @@ export default function PopUpRenderer({ popup, onClose, isPreview = false, isInl
               <img
                 src={popup.image}
                 alt=""
-                className="w-14 h-14 rounded-xl object-cover shrink-0 border border-[#d8ceb6] shadow-xs"
+                className={`w-14 h-14 rounded-xl shrink-0 border border-[#d8ceb6] shadow-xs bg-white/70 ${
+                  imageFit === 'cover' ? 'object-cover' : 'object-contain p-1'
+                }`}
               />
             ) : (
               <div className="w-12 h-12 rounded-xl bg-[#4a5a22] text-[#f5efe3] flex items-center justify-center shrink-0 shadow-xs">
@@ -199,9 +204,21 @@ export default function PopUpRenderer({ popup, onClose, isPreview = false, isInl
           </button>
 
           {popup.image && (
-            <div className="relative h-44 sm:h-52 w-full overflow-hidden bg-[#eae4d2]">
-              <img src={popup.image} alt="" className="absolute inset-0 w-full h-full object-cover" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#f5efe3] via-transparent to-transparent" />
+            <div
+              className={`relative w-full overflow-hidden bg-[#eae4d2] ${
+                imageFit === 'cover' ? 'h-44 sm:h-52' : ''
+              }`}
+            >
+              <img
+                src={popup.image}
+                alt=""
+                className={
+                  imageFit === 'cover'
+                    ? 'absolute inset-0 w-full h-full object-cover'
+                    : 'block w-full h-auto max-h-[45vh] object-contain p-4 sm:p-6'
+                }
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#f5efe3] via-transparent to-transparent pointer-events-none" />
             </div>
           )}
 
@@ -255,12 +272,22 @@ export default function PopUpRenderer({ popup, onClose, isPreview = false, isInl
             <X className="w-4 h-4" />
           </button>
 
-          {/* Columna Izquierda: Imagen limpia que cubre el 100% de la altura de la tarjeta */}
-          <div className="md:col-span-5 relative w-full h-56 md:h-auto min-h-[240px] md:min-h-full overflow-hidden bg-[#eae4d2] flex md:self-stretch">
+          {/* Columna Izquierda: Imagen limpia (completa o recortada según el ajuste elegido) */}
+          <div
+            className={`md:col-span-5 relative w-full overflow-hidden bg-[#eae4d2] flex items-center justify-center ${
+              imageFit === 'cover'
+                ? 'h-56 md:h-auto min-h-[240px] md:min-h-full md:self-stretch'
+                : 'md:min-h-[320px] md:self-stretch'
+            }`}
+          >
             <img
               src={popup.image || 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=800&fit=crop'}
               alt=""
-              className="absolute inset-0 w-full h-full object-cover"
+              className={
+                imageFit === 'cover'
+                  ? 'absolute inset-0 w-full h-full object-cover'
+                  : 'block w-full h-auto max-h-[60vh] md:max-h-[78vh] object-contain p-3 sm:p-4'
+              }
             />
           </div>
 
