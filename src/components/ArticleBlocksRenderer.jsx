@@ -486,7 +486,7 @@ export default function ArticleBlocksRenderer({ blocks = [], template = 'classic
                   src={formatDriveUrl(block.url)}
                   alt={caption || ''}
                   referrerPolicy="no-referrer"
-                  className="w-full max-h-[520px] object-cover"
+                  className="block w-full h-auto"
                   loading="lazy"
                 />
               </div>

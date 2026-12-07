@@ -302,7 +302,7 @@ export default function ArticleReader({
           className="w-full bg-[#f5efe3]"
         >
           {/* Hero Split 50/50 */}
-          <section className="grid grid-cols-1 lg:grid-cols-2 items-stretch min-h-[80vh] border-b border-[#d8ceb6] pt-20 lg:pt-0">
+          <section className="grid grid-cols-1 lg:grid-cols-2 items-stretch border-b border-[#d8ceb6] pt-20 lg:pt-0">
             {/* Columna de texto */}
             <div className="order-2 lg:order-1 flex items-center px-6 sm:px-10 lg:px-16 py-14 lg:py-24 bg-[#f5efe3]">
               <div className="max-w-xl space-y-7">
@@ -354,12 +354,12 @@ export default function ArticleReader({
               </div>
             </div>
 
-            {/* Columna de foto a altura completa */}
-            <div className="order-1 lg:order-2 relative w-full h-72 sm:h-96 lg:h-auto min-h-[320px] lg:min-h-full overflow-hidden bg-[#2d2618] flex lg:self-stretch">
+            {/* Columna de foto a altura completa (imagen completa, sin recortes) */}
+            <div className="order-1 lg:order-2 relative w-full overflow-hidden bg-[#f5efe3] flex items-center justify-center">
               <img
                 src={article.image}
                 alt=""
-                className="absolute inset-0 w-full h-full object-cover"
+                className="block w-full h-auto"
               />
             </div>
           </section>
@@ -443,10 +443,10 @@ export default function ArticleReader({
             </div>
           </header>
 
-          {/* Foto a todo el ancho */}
+          {/* Foto a todo el ancho (proporción natural, sin recortes) */}
           {article.image && (
-            <div className="w-full h-[50vh] sm:h-[70vh] overflow-hidden bg-[#2d2618]">
-              <img src={article.image} alt="" className="w-full h-full object-cover" />
+            <div className="w-full overflow-hidden bg-[#f5efe3]">
+              <img src={article.image} alt="" className="block w-full h-auto" />
             </div>
           )}
 
@@ -576,7 +576,7 @@ export default function ArticleReader({
                 <img
                   src={article.image}
                   alt=""
-                  className="w-full max-h-[520px] object-cover"
+                  className="block w-full h-auto"
                 />
               </div>
             )}
