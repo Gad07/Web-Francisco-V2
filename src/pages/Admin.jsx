@@ -8736,6 +8736,38 @@ export default function Admin() {
                             </div>
 
                             <div className="space-y-1">
+                              <label className="font-bold text-[#4a5a22]">Facebook Personal / Institucional (URL)</label>
+                              <input
+                                type="url"
+                                value={editingGovMember.social?.facebook || ''}
+                                onChange={(e) =>
+                                  setEditingGovMember({
+                                    ...editingGovMember,
+                                    social: { ...(editingGovMember.social || {}), facebook: e.target.value },
+                                  })
+                                }
+                                placeholder="https://facebook.com/usuario"
+                                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#d8ceb6] text-xs text-[#2d2618]"
+                              />
+                            </div>
+
+                            <div className="space-y-1">
+                              <label className="font-bold text-[#4a5a22]">Instagram Personal / Institucional (URL)</label>
+                              <input
+                                type="url"
+                                value={editingGovMember.social?.instagram || ''}
+                                onChange={(e) =>
+                                  setEditingGovMember({
+                                    ...editingGovMember,
+                                    social: { ...(editingGovMember.social || {}), instagram: e.target.value },
+                                  })
+                                }
+                                placeholder="https://instagram.com/usuario"
+                                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#d8ceb6] text-xs text-[#2d2618]"
+                              />
+                            </div>
+
+                            <div className="space-y-1">
                               <label className="font-bold text-[#4a5a22]">Teléfono México</label>
                               <input
                                 type="text"
