@@ -355,18 +355,18 @@ export default function Contact() {
                           {t({ es: 'Teléfono', en: 'Telephone' })}
                         </span>
                         <a
-                          href="https://wa.me/525545691548"
+                          href="https://wa.me/525513310100"
                           target="_blank"
                           rel="noopener noreferrer"
                           className="text-xs sm:text-sm font-semibold text-[#221e16] hover:text-[#4a5a22] transition-colors truncate block"
                         >
-                          (+52) 55 4569 1548
+                          (+52) 55 1331 0100
                         </a>
                       </div>
                     </div>
                     <button
                       type="button"
-                      onClick={() => handleCopy('+52 55 4569 1548', 'phoneMx')}
+                      onClick={() => handleCopy('+52 55 1331 0100', 'phoneMx')}
                       className="p-1.5 rounded-lg text-[#6b6048] hover:text-[#2d2618] hover:bg-white transition-colors cursor-pointer shrink-0 ml-2"
                       title="Copiar teléfono"
                     >

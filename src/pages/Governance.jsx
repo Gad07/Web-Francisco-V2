@@ -179,7 +179,7 @@ export default function Governance() {
 
         {/* ─── SECCIÓN PRINCIPAL: GOBERNANZA COLEGIADA Y CARRUSEL ─── */}
         <section className="pt-16 sm:pt-20 pb-24 sm:pb-32 px-4 sm:px-8 md:px-16 lg:px-20 max-w-7xl mx-auto w-full min-h-[750px]">
-          
+
           {/* Cabecera Editorial Unificada Centrada */}
           <div className="mb-12 sm:mb-14 max-w-5xl mx-auto text-center space-y-5">
             <h2 className="font-serif text-4xl sm:text-5xl lg:text-[52px] xl:text-[58px] font-light text-[#2d2618] leading-[1.08] tracking-tight">
@@ -201,7 +201,7 @@ export default function Governance() {
             <div className="mb-16 sm:mb-20">
               <div className="relative bg-[#ffffff] rounded-3xl border-2 border-[#d8ceb6] shadow-[0_12px_45px_rgba(45,38,24,0.07)] overflow-hidden">
                 {/* Textura decorativa institucional de fondo */}
-                <div 
+                <div
                   className="absolute -top-12 -right-12 w-96 h-96 pointer-events-none opacity-35"
                   style={{
                     backgroundImage: 'repeating-linear-gradient(-45deg, #d8ceb6 0, #d8ceb6 1px, transparent 0, transparent 10px)',
@@ -308,48 +308,69 @@ export default function Governance() {
                           aria-label="WhatsApp"
                         >
                           <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                            <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
+                            <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" />
                           </svg>
                         </a>
 
-                        <a
-                          href={presidentMember.social?.linkedin || 'https://www.linkedin.com'}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-[#554e40] hover:text-[#0077b5] hover:scale-115 transition-all duration-200"
-                          title="LinkedIn"
-                          aria-label="LinkedIn"
-                        >
-                          <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                            <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 10.9v8.37H9.2V10.9H6.46M7.83 6.25c-.9 0-1.63.73-1.63 1.63 0 .9.73 1.63 1.63 1.63.9 0 1.63-.73 1.63-1.63 0-.9-.73-1.63-1.63-1.63Z" />
-                          </svg>
-                        </a>
+                        {presidentMember.social?.linkedin && (
+                          <a
+                            href={presidentMember.social.linkedin}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-[#554e40] hover:text-[#0077b5] hover:scale-115 transition-all duration-200"
+                            title="LinkedIn"
+                            aria-label="LinkedIn"
+                          >
+                            <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                              <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 10.9v8.37H9.2V10.9H6.46M7.83 6.25c-.9 0-1.63.73-1.63 1.63 0 .9.73 1.63 1.63 1.63.9 0 1.63-.73 1.63-1.63 0-.9-.73-1.63-1.63-1.63Z" />
+                            </svg>
+                          </a>
+                        )}
 
-                        <a
-                          href={presidentMember.social?.facebook || 'https://www.facebook.com'}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-[#554e40] hover:text-[#1877f2] hover:scale-115 transition-all duration-200"
-                          title="Facebook"
-                          aria-label="Facebook"
-                        >
-                          <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                            <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
-                          </svg>
-                        </a>
+                        {presidentMember.social?.facebook && (
+                          <a
+                            href={presidentMember.social.facebook}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-[#554e40] hover:text-[#1877f2] hover:scale-115 transition-all duration-200"
+                            title="Facebook"
+                            aria-label="Facebook"
+                          >
+                            <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                              <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+                            </svg>
+                          </a>
+                        )}
 
-                        <a
-                          href={presidentMember.social?.instagram || 'https://www.instagram.com'}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-[#554e40] hover:text-[#e4405f] hover:scale-115 transition-all duration-200"
-                          title="Instagram"
-                          aria-label="Instagram"
-                        >
-                          <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
-                          </svg>
-                        </a>
+                        {presidentMember.social?.instagram && (
+                          <a
+                            href={presidentMember.social.instagram}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-[#554e40] hover:text-[#e4405f] hover:scale-115 transition-all duration-200"
+                            title="Instagram"
+                            aria-label="Instagram"
+                          >
+                            <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                              <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+                            </svg>
+                          </a>
+                        )}
+
+                        {presidentMember.social?.twitter && (
+                          <a
+                            href={presidentMember.social.twitter}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-[#554e40] hover:text-black hover:scale-115 transition-all duration-200"
+                            title="X (Twitter)"
+                            aria-label="X (Twitter)"
+                          >
+                            <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                            </svg>
+                          </a>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -367,14 +388,17 @@ export default function Governance() {
                         </p>
                       </div>
 
-                      <blockquote className="pl-4 sm:pl-5 border-l-2 border-[#4a5a22] py-1">
-                        <p className="font-serif italic text-sm sm:text-base text-[#3d3422] leading-relaxed">
-                          {t(presidentMember.quote || {
-                            es: '«La diplomacia ambiental y la ciencia deben traducirse en transformaciones territoriales tangibles para las comunidades de México y las naciones con las que construimos alianzas.»',
-                            en: '“Environmental diplomacy and science must translate into tangible territorial transformations for communities across Mexico and allied nations.”'
-                          })}
-                        </p>
-                      </blockquote>
+                      {(() => {
+                        const quoteText = presidentMember.quote ? String(t(presidentMember.quote) || '').trim() : '';
+                        if (!quoteText) return null;
+                        return (
+                          <blockquote className="pl-4 sm:pl-5 border-l-2 border-[#4a5a22] py-1">
+                            <p className="font-serif italic text-sm sm:text-base text-[#3d3422] leading-relaxed">
+                              {quoteText}
+                            </p>
+                          </blockquote>
+                        );
+                      })()}
 
                       <div className="space-y-2">
                         <h4 className="font-serif text-base font-normal text-[#2d2618]">
@@ -448,19 +472,17 @@ export default function Governance() {
                       setSelectedMemberId(null);
                       setCurrentIndex(0);
                     }}
-                    className={`px-4 sm:px-7 py-2.5 rounded-xl text-xs sm:text-sm font-sans transition-all cursor-pointer flex items-center gap-1.5 sm:gap-2 whitespace-nowrap shrink-0 flex-1 sm:flex-none justify-center ${
-                      isActive
+                    className={`px-4 sm:px-7 py-2.5 rounded-xl text-xs sm:text-sm font-sans transition-all cursor-pointer flex items-center gap-1.5 sm:gap-2 whitespace-nowrap shrink-0 flex-1 sm:flex-none justify-center ${isActive
                         ? 'bg-[#3a4a18] text-white font-semibold shadow-xs'
                         : 'text-[#6b6048] hover:text-[#2d2618] hover:bg-[#f5efe3]/80 font-medium'
-                    }`}
+                      }`}
                   >
                     <span>{t(tab.label)}</span>
                     <span
-                      className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full ${
-                        isActive
+                      className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full ${isActive
                           ? 'bg-white/20 text-white'
                           : 'bg-[#d8ceb6]/60 text-[#554e40]'
-                      }`}
+                        }`}
                     >
                       {count}
                     </span>
@@ -484,13 +506,12 @@ export default function Governance() {
 
           {/* ─── CONTENEDOR PRINCIPAL INTERACTIVO CON ANIMACIÓN TRANSLATE OPTIMIZADA ─── */}
           <div className="relative min-h-[420px] sm:min-h-[520px] lg:h-[580px]">
-            
+
             {/* CARRUSEL Y TRACK DE TARJETAS */}
             <div className="overflow-hidden py-1 px-1 h-full">
               <motion.div
-                className={`flex -mx-3 sm:-mx-4 h-full ${
-                  selectedMemberId === null && currentMembers.length < visibleCards ? 'justify-center' : ''
-                }`}
+                className={`flex -mx-3 sm:-mx-4 h-full ${selectedMemberId === null && currentMembers.length < visibleCards ? 'justify-center' : ''
+                  }`}
                 animate={{
                   x: selectedMemberId === null ? `-${currentIndex * (100 / visibleCards)}%` : '0%',
                 }}
@@ -503,7 +524,7 @@ export default function Governance() {
                 {currentMembers.map((member, index) => {
                   const isSelected = selectedMemberId === member.id;
                   const isAnySelected = selectedMemberId !== null;
-                  
+
                   // Posición del slot relativo al viewport visible
                   const slotInView = index - currentIndex;
 
@@ -544,12 +565,11 @@ export default function Governance() {
                             setSelectedMemberId(member.id);
                           }
                         }}
-                        className={`group relative select-none h-full ${
-                          !isAnySelected ? 'cursor-pointer' : ''
-                        }`}
+                        className={`group relative select-none h-full ${!isAnySelected ? 'cursor-pointer' : ''
+                          }`}
                       >
                         {/* Capa de fondo decorativa con patrón angular */}
-                        <div 
+                        <div
                           className="absolute -top-3 -right-3 w-3/4 h-3/4 pointer-events-none rounded-2xl opacity-40 group-hover:opacity-80 transition-opacity duration-300"
                           style={{
                             backgroundImage: 'repeating-linear-gradient(-45deg, #d8ceb6 0, #d8ceb6 1px, transparent 0, transparent 8px)',
@@ -559,7 +579,7 @@ export default function Governance() {
 
                         {/* Contenedor Principal de la Tarjeta */}
                         <div className="relative bg-[#ffffff] rounded-2xl border border-[#d8ceb6] shadow-[0_4px_20px_rgba(45,38,24,0.04)] hover:border-[#4a5a22]/40 transition-colors duration-300 overflow-hidden flex flex-col justify-between h-full">
-                          
+
                           {/* Botón Volver al Carrusel (visible en la tarjeta izquierda seleccionada) */}
                           {isSelected && (
                             <button
@@ -631,11 +651,10 @@ export default function Governance() {
                               <button
                                 type="button"
                                 onClick={() => setActiveShareId(activeShareId === member.id ? null : member.id)}
-                                className={`w-8 h-8 flex items-center justify-center rounded-lg border transition-all duration-200 cursor-pointer ${
-                                  activeShareId === member.id
+                                className={`w-8 h-8 flex items-center justify-center rounded-lg border transition-all duration-200 cursor-pointer ${activeShareId === member.id
                                     ? 'bg-[#3a4a18] text-white border-[#3a4a18] shadow-xs'
                                     : 'border-[#d8ceb6] hover:border-[#4a5a22] bg-[#fbf9f5] hover:bg-white text-[#554e40] hover:text-[#4a5a22]'
-                                }`}
+                                  }`}
                                 title={t({ es: 'Contacto y Redes', en: 'Contact and Social Links' })}
                                 aria-expanded={activeShareId === member.id}
                               >
@@ -674,6 +693,54 @@ export default function Governance() {
                                         </a>
                                       )}
 
+                                      {/* Facebook */}
+                                      {member.social?.facebook && (
+                                        <a
+                                          href={member.social.facebook}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          className="w-8 h-8 rounded-lg flex items-center justify-center text-[#554e40] hover:text-[#1877f2] hover:bg-[#1877f2]/10 active:scale-95 transition-all duration-200"
+                                          title="Facebook"
+                                          aria-label="Facebook"
+                                        >
+                                          <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                                            <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+                                          </svg>
+                                        </a>
+                                      )}
+
+                                      {/* Instagram */}
+                                      {member.social?.instagram && (
+                                        <a
+                                          href={member.social.instagram}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          className="w-8 h-8 rounded-lg flex items-center justify-center text-[#554e40] hover:text-[#e4405f] hover:bg-[#e4405f]/10 active:scale-95 transition-all duration-200"
+                                          title="Instagram"
+                                          aria-label="Instagram"
+                                        >
+                                          <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                                            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+                                          </svg>
+                                        </a>
+                                      )}
+
+                                      {/* X (Twitter) */}
+                                      {member.social?.twitter && (
+                                        <a
+                                          href={member.social.twitter}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          className="w-8 h-8 rounded-lg flex items-center justify-center text-[#554e40] hover:text-black hover:bg-black/10 active:scale-95 transition-all duration-200"
+                                          title="X (Twitter)"
+                                          aria-label="X (Twitter)"
+                                        >
+                                          <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                                            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                                          </svg>
+                                        </a>
+                                      )}
+
                                       {/* WhatsApp */}
                                       {member.social?.whatsapp && (
                                         <a
@@ -689,7 +756,7 @@ export default function Governance() {
                                           aria-label="WhatsApp"
                                         >
                                           <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                                            <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
+                                            <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" />
                                           </svg>
                                         </a>
                                       )}
@@ -838,7 +905,7 @@ export default function Governance() {
                           title="WhatsApp"
                         >
                           <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
-                            <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
+                            <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" />
                           </svg>
                           <span>WhatsApp</span>
                         </a>
@@ -879,11 +946,10 @@ export default function Governance() {
                   type="button"
                   onClick={handlePrevSlide}
                   disabled={currentIndex === 0}
-                  className={`w-10 h-10 rounded-full flex items-center justify-center border transition-all ${
-                    currentIndex === 0
+                  className={`w-10 h-10 rounded-full flex items-center justify-center border transition-all ${currentIndex === 0
                       ? 'opacity-30 cursor-not-allowed border-[#d8ceb6] text-[#8c826e]'
                       : 'bg-[#eae4d2]/90 hover:bg-[#3a4a18] hover:text-[#f5efe3] border-[#d8ceb6] text-[#2d2618] cursor-pointer shadow-sm active:scale-95'
-                  }`}
+                    }`}
                   aria-label={t({ es: 'Anterior', en: 'Previous' })}
                   title={t({ es: 'Deslizar a la izquierda', en: 'Slide left' })}
                 >
@@ -899,9 +965,8 @@ export default function Governance() {
                       key={idx}
                       type="button"
                       onClick={() => setCurrentIndex(idx)}
-                      className={`h-2.5 rounded-full transition-all cursor-pointer ${
-                        currentIndex === idx ? 'w-8 bg-[#3a4a18]' : 'w-2.5 bg-[#d8ceb6] hover:bg-[#8a8170]'
-                      }`}
+                      className={`h-2.5 rounded-full transition-all cursor-pointer ${currentIndex === idx ? 'w-8 bg-[#3a4a18]' : 'w-2.5 bg-[#d8ceb6] hover:bg-[#8a8170]'
+                        }`}
                       title={t({ es: 'Página', en: 'Page' }) + ` ${idx + 1}`}
                     />
                   ))}
@@ -912,11 +977,10 @@ export default function Governance() {
                   type="button"
                   onClick={handleNextSlide}
                   disabled={currentIndex >= maxIndex}
-                  className={`w-10 h-10 rounded-full flex items-center justify-center border transition-all ${
-                    currentIndex >= maxIndex
+                  className={`w-10 h-10 rounded-full flex items-center justify-center border transition-all ${currentIndex >= maxIndex
                       ? 'opacity-30 cursor-not-allowed border-[#d8ceb6] text-[#8c826e]'
                       : 'bg-[#eae4d2]/90 hover:bg-[#3a4a18] hover:text-[#f5efe3] border-[#d8ceb6] text-[#2d2618] cursor-pointer shadow-sm active:scale-95'
-                  }`}
+                    }`}
                   aria-label={t({ es: 'Siguiente', en: 'Next' })}
                   title={t({ es: 'Deslizar a la derecha', en: 'Slide right' })}
                 >

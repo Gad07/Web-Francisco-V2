@@ -10,6 +10,8 @@ import luisGarciaImg from '../imports/Perfiles/LuisGarcia.png';
 import franciscoSolorioImg from '../imports/Perfiles/FranciscoSolorio.png';
 import { useI18n } from '../i18n/index.jsx';
 import { useSiteSettings } from '../context/SiteSettingsContext.jsx';
+import { DEFAULT_GOVERNANCE_MEMBERS } from '../data/governanceData.js';
+import { formatDriveUrl } from '../utils/imageUtils.js';
 
 const EASE_SPRING = { type: 'spring', stiffness: 340, damping: 30 };
 
@@ -20,7 +22,14 @@ export default function EditorialOverlay({
   scrollProgress
 }) {
   const { t, lang } = useI18n();
-  const { siteSettings } = useSiteSettings();
+  const { siteSettings, governanceMembers } = useSiteSettings();
+  const govList = governanceMembers && governanceMembers.length > 0 ? governanceMembers : DEFAULT_GOVERNANCE_MEMBERS;
+  const leaderPresident =
+    govList.find((m) => m.id === 'luis-garcia' || (typeof m.role?.es === 'string' && m.role.es.toLowerCase().includes('presidente'))) ||
+    govList[0];
+  const leaderSecretary =
+    govList.find((m) => m.id === 'francisco-solorio' || (typeof m.role?.es === 'string' && m.role.es.toLowerCase().includes('secretario'))) ||
+    govList[1];
   const [bannerDismissed, setBannerDismissed] = useState(false);
   const [pledgeSubmitted, setPledgeSubmitted] = useState(false);
   const [pledgeName, setPledgeName] = useState('');
@@ -1442,43 +1451,76 @@ export default function EditorialOverlay({
           </Reveal>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            <RevealItem index={0} className="h-full">
-              <div className="rounded-3xl bg-[#eae4d2]/50 border border-[#d8ceb6]/80 hover:bg-[#f5efe3]/40 hover:backdrop-blur-xl hover:backdrop-saturate-150 hover:border-[#d8ceb6]/60 hover:shadow-[0_8px_30px_rgba(45,38,24,0.06)] hover:-translate-y-1.5 transition-all duration-300 grid grid-cols-1 sm:grid-cols-12 items-stretch h-full overflow-hidden group cursor-pointer">
-                <div className="sm:col-span-5 relative w-full h-72 sm:h-auto min-h-[280px] sm:min-h-full sm:self-stretch overflow-hidden bg-[#e0d6be] flex">
-                  <img src={luisGarciaImg} alt="Mtro. Luis García González" className="absolute inset-0 w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500" />
-                </div>
-                <div className="sm:col-span-7 p-8 sm:p-9 flex flex-col justify-between">
-                  <div>
-                    <h3 className="font-serif text-2xl sm:text-3xl text-[#2d2618] font-light leading-snug group-hover:text-[#3a4a18] transition-colors mb-1">Mtro. Luis García González</h3>
-                    <p className="text-xs text-[#5a6b2a] font-semibold tracking-wide mb-5">{t({ es: 'Consejero Presidente y Fundador', en: 'President and Founding Councillor' })}</p>
-                    <p className="text-xs sm:text-[13px] text-[#6b6048] font-light leading-relaxed mb-6 font-sans">{t({ es: 'Con amplia experiencia en diplomacia multilateral y gobernanza ambiental de alto nivel. Ha impulsado acuerdos vinculantes con organismos internacionales y consolidado marcos de resiliencia ecosistémica.', en: 'With extensive experience in multilateral diplomacy and high-level environmental governance. He has driven binding agreements with international bodies and consolidated ecosystem resilience frameworks.' })}</p>
+            {[
+              {
+                member: leaderPresident,
+                fallbackImg: luisGarciaImg,
+                fallbackName: 'Mtro. Luis García González',
+                fallbackRole: { es: 'Consejero Presidente y Fundador', en: 'President and Founding Councillor' },
+                fallbackBio: {
+                  es: 'Con amplia experiencia en diplomacia multilateral y gobernanza ambiental de alto nivel. Ha impulsado acuerdos vinculantes con organismos internacionales y consolidado marcos de resiliencia ecosistémica.',
+                  en: 'With extensive experience in multilateral diplomacy and high-level environmental governance. He has driven binding agreements with international bodies and consolidated ecosystem resilience frameworks.',
+                },
+                cta: { es: 'Conocer semblanza y despacho', en: 'View profile & presidency office' },
+                to: '/gobernanza',
+              },
+              {
+                member: leaderSecretary,
+                fallbackImg: franciscoSolorioImg,
+                fallbackName: 'Mtro. Francisco Solorio',
+                fallbackRole: { es: 'Secretario Ejecutivo y Fundador', en: 'Executive Secretary and Founder' },
+                fallbackBio: {
+                  es: 'Especialista en gestión técnica, cooperación territorial y alianzas público-privadas. Encabeza el despliegue operativo en campo, la vinculación con ejidos y comunidades, y la implementación de los proyectos galardonados.',
+                  en: 'Specialist in technical management, territorial cooperation and public-private partnerships. He leads field operations, relations with communal landholdings and communities, and the implementation of award-winning projects.',
+                },
+                cta: { es: 'Conocer semblanza y secretaría', en: 'View profile & executive secretariat' },
+                to: '/gobernanza',
+              },
+            ].map((item, idx) => {
+              const m = item.member;
+              const imgSrc = m?.img ? formatDriveUrl(m.img) : item.fallbackImg;
+              const displayName = m?.name || item.fallbackName;
+              const displayRole = t(m?.displayRole || m?.role || item.fallbackRole);
+              const displayBio = t(m?.bio || item.fallbackBio);
+              return (
+                <RevealItem key={m?.id || idx} index={idx} className="h-full">
+                  <div className="rounded-3xl bg-[#eae4d2]/50 border border-[#d8ceb6]/80 hover:bg-[#f5efe3]/40 hover:backdrop-blur-xl hover:backdrop-saturate-150 hover:border-[#d8ceb6]/60 hover:shadow-[0_8px_30px_rgba(45,38,24,0.06)] hover:-translate-y-1.5 transition-all duration-300 grid grid-cols-1 sm:grid-cols-12 items-stretch h-full overflow-hidden group cursor-pointer">
+                    <div className="sm:col-span-5 relative w-full h-72 sm:h-auto min-h-[280px] sm:min-h-full sm:self-stretch overflow-hidden bg-[#e0d6be] flex">
+                      <img
+                        src={imgSrc}
+                        alt={displayName}
+                        onError={(e) => {
+                          if (e.currentTarget.src !== item.fallbackImg) {
+                            e.currentTarget.src = item.fallbackImg;
+                          }
+                        }}
+                        className="absolute inset-0 w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                      />
+                    </div>
+                    <div className="sm:col-span-7 p-8 sm:p-9 flex flex-col justify-between">
+                      <div>
+                        <h3 className="font-serif text-2xl sm:text-3xl text-[#2d2618] font-light leading-snug group-hover:text-[#3a4a18] transition-colors mb-1">
+                          {displayName}
+                        </h3>
+                        <p className="text-xs text-[#5a6b2a] font-semibold tracking-wide mb-5">
+                          {displayRole}
+                        </p>
+                        <p className="text-xs sm:text-[13px] text-[#6b6048] font-light leading-relaxed mb-6 font-sans">
+                          {displayBio}
+                        </p>
+                      </div>
+                      <Link
+                        to={item.to}
+                        className="pt-4 border-t border-[#d8ceb6]/60 flex items-center justify-between text-xs uppercase tracking-wider font-semibold text-[#4a5a22] group-hover:text-[#2d2618] transition-colors"
+                      >
+                        <div>{t(item.cta)}</div>
+                        <div className="transition-transform duration-300 group-hover:translate-x-1.5">&rarr;</div>
+                      </Link>
+                    </div>
                   </div>
-                  <Link to="/luis-garcia" className="pt-4 border-t border-[#d8ceb6]/60 flex items-center justify-between text-xs uppercase tracking-wider font-semibold text-[#4a5a22] group-hover:text-[#2d2618] transition-colors">
-                    <div>{t({ es: 'Conocer semblanza y despacho', en: 'View profile & presidency office' })}</div>
-                    <div className="transition-transform duration-300 group-hover:translate-x-1.5">&rarr;</div>
-                  </Link>
-                </div>
-              </div>
-            </RevealItem>
-
-            <RevealItem index={1} className="h-full">
-              <div className="rounded-3xl bg-[#eae4d2]/50 border border-[#d8ceb6]/80 hover:bg-[#f5efe3]/40 hover:backdrop-blur-xl hover:backdrop-saturate-150 hover:border-[#d8ceb6]/60 hover:shadow-[0_8px_30px_rgba(45,38,24,0.06)] hover:-translate-y-1.5 transition-all duration-300 grid grid-cols-1 sm:grid-cols-12 items-stretch h-full overflow-hidden group cursor-pointer">
-                <div className="sm:col-span-5 relative w-full h-72 sm:h-auto min-h-[280px] sm:min-h-full sm:self-stretch overflow-hidden bg-[#e0d6be] flex">
-                  <img src={franciscoSolorioImg} alt="Mtro. Francisco Solorio" className="absolute inset-0 w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500" />
-                </div>
-                <div className="sm:col-span-7 p-8 sm:p-9 flex flex-col justify-between">
-                  <div>
-                    <h3 className="font-serif text-2xl sm:text-3xl text-[#2d2618] font-light leading-snug group-hover:text-[#3a4a18] transition-colors mb-1">Mtro. Francisco Solorio</h3>
-                    <p className="text-xs text-[#5a6b2a] font-semibold tracking-wide mb-5">{t({ es: 'Secretario Ejecutivo y Fundador', en: 'Executive Secretary and Founder' })}</p>
-                    <p className="text-xs sm:text-[13px] text-[#6b6048] font-light leading-relaxed mb-6 font-sans">{t({ es: 'Especialista en gestión técnica, cooperación territorial y alianzas público-privadas. Encabeza el despliegue operativo en campo, la vinculación con ejidos y comunidades, y la implementación de los proyectos galardonados.', en: 'Specialist in technical management, territorial cooperation and public-private partnerships. He leads field operations, relations with communal landholdings and communities, and the implementation of award-winning projects.' })}</p>
-                  </div>
-                  <Link to="/francisco-solorio" className="pt-4 border-t border-[#d8ceb6]/60 flex items-center justify-between text-xs uppercase tracking-wider font-semibold text-[#4a5a22] group-hover:text-[#2d2618] transition-colors">
-                    <div>{t({ es: 'Conocer semblanza y secretaría', en: 'View profile & executive secretariat' })}</div>
-                    <div className="transition-transform duration-300 group-hover:translate-x-1.5">&rarr;</div>
-                  </Link>
-                </div>
-              </div>
-            </RevealItem>
+                </RevealItem>
+              );
+            })}
           </div>
         </div>
       </section>
