@@ -349,6 +349,7 @@ export default function App() {
               <Route path="/resultados-impacto" element={<Agenda2030 />} />
 
               <Route path="/presencia-global" element={<GlobalPresence />} />
+              <Route path="/acalote" element={<Training />} />
               <Route path="/capacitacion" element={<Training />} />
               <Route path="/cga-academy" element={<Training />} />
               <Route path="/comunicacion" element={<Communication />} />

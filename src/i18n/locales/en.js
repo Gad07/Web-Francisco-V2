@@ -29,15 +29,15 @@ const en = {
 
     presenciaGlobal: 'Global Presence',
 
-    capacitacion: 'Training',
-    ofertaAcademica: 'Academic Programs',
-    diplomados: 'Executive Diplomas',
-    cursosTalleres: 'Courses & Workshops',
-    conferenciasWebinars: 'Conferences & Webinars',
-    programasOrganizaciones: 'Programs for Organizations',
+    capacitacion: 'Acalote',
+    ofertaAcademica: 'Planting',
+    diplomados: 'Benefits',
+    cursosTalleres: 'Challenges & Goals',
+    conferenciasWebinars: 'Reforestations',
+    programasOrganizaciones: 'AuA 2025',
     especialistas: 'Faculty & Specialists',
     calendario: 'Academic Calendar',
-    inscripciones: 'Admissions',
+    inscripciones: 'Reforestations',
 
     comunicacion: 'Communication',
     noticiasComunicados: 'News & Press Releases',

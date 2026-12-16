@@ -20,7 +20,7 @@ const GROUP_ACCION = [
 ];
 
 const GROUP_CAPACITACION = [
-  { to: '/capacitacion', labelKey: 'nav.ofertaAcademica' },
+  { to: '/acalote', labelKey: 'nav.ofertaAcademica' },
   { to: '/capacitacion', labelKey: 'nav.diplomados' },
   { to: '/capacitacion', labelKey: 'nav.cursosTalleres' },
   { to: '/capacitacion', labelKey: 'nav.inscripciones' },

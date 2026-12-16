@@ -42,7 +42,7 @@ const COMUNICACION_LINKS = [
 
 const ACTIVE_ROUTES_CONSEJO = ['/nosotros', '/quienes-somos', '/gobernanza', '/alianzas-institucionales', '/informes-anuales', '/asamblea-anual'];
 const ACTIVE_ROUTES_ACCION = ['/lineas-estrategicas', '/ejes-de-accion', '/proyectos', '/programas-proyectos', '/agenda-2030'];
-const ACTIVE_ROUTES_CAPACITACION = ['/capacitacion'];
+const ACTIVE_ROUTES_CAPACITACION = ['/acalote', '/capacitacion', '/cga-academy'];
 const ACTIVE_ROUTES_COMUNICACION = ['/comunicacion', '/conocimiento'];
 
 function SocialIcon({ id, className = 'w-3.5 h-3.5 fill-current' }) {
@@ -513,7 +513,7 @@ export default function HeaderNav({
 
             {/* 4. CAPACITACIÓN */}
             <div onMouseEnter={() => openMenu(null)}>
-              <NavLink to="/capacitacion" label={t('nav.capacitacion')} active={isCapacitacionActive} isDark={isDarkTheme} />
+              <NavLink to="/acalote" label={t('nav.capacitacion')} active={isCapacitacionActive} isDark={isDarkTheme} />
             </div>
 
             {/* 5. COMUNICACIÓN */}
@@ -673,7 +673,7 @@ export default function HeaderNav({
 
                 {/* 04. CAPACITACIÓN */}
                 <Link
-                  to="/capacitacion"
+                  to="/acalote"
                   onClick={() => setMobileMenuOpen(false)}
                   className="flex items-center justify-between border-b border-[#d8ceb6]/40 pb-2.5 text-lg font-medium text-[#2d2618]"
                 >
